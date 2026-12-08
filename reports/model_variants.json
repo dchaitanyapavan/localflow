@@ -1,0 +1,27 @@
+{
+  "n_params": 596049920,
+  "group_size": 64,
+  "variants": [
+    {
+      "variant": "LoRA BF16 (fused)",
+      "folder": "qwen3-0.6b-cleanup-bf16",
+      "size_gb": 1.192,
+      "bits_per_weight_effective": 16.0,
+      "theory_bits": 16
+    },
+    {
+      "variant": "8-bit",
+      "folder": "qwen3-0.6b-cleanup-8bit",
+      "size_gb": 0.633,
+      "bits_per_weight_effective": 8.5,
+      "theory_bits": 8.5
+    },
+    {
+      "variant": "4-bit",
+      "folder": "qwen3-0.6b-cleanup-4bit",
+      "size_gb": 0.335,
+      "bits_per_weight_effective": 4.5,
+      "theory_bits": 4.5
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "dry_run": false,
+  "raw_pool": 10183,
+  "after_filters_and_dedupe": 9979,
+  "train": 9279,
+  "valid": 500,
+  "golden_hard": 800,
+  "golden_normal": 200,
+  "filters_pool": [
+    {
+      "rule": "empty",
+      "removed": 0
+    },
+    {
+      "rule": "too long (>200 words)",
+      "removed": 0
+    },
+    {
+      "rule": "clean adds content",
+      "removed": 2
+    },
+    {
+      "rule": "clean drops too much (<35% of raw words)",
+      "removed": 153
+    },
+    {
+      "rule": "unchanged but should change",
+      "removed": 13
+    },
+    {
+      "rule": "already_clean was changed",
+      "removed": 2
+    },
+    {
+      "rule": "JSON/markdown leftovers",
+      "removed": 22
+    },
+    {
+      "rule": "raw has line breaks/bullets",
+      "removed": 10
+    }
+  ],
+  "filters_golden": [
+    {
+      "rule": "empty",
+      "removed": 0
+    },
+    {
+      "rule": "too long (>200 words)",
+      "removed": 0
+    },
+    {
+      "rule": "clean adds content",
+      "removed": 0
+    },
+    {
+      "rule": "clean drops too much (<35% of raw words)",
+      "removed": 0
+    },
+    {
+      "rule": "unchanged but should change",
+      "removed": 0
+    },
+    {
+      "rule": "already_clean was changed",
+      "removed": 0
+    },
+    {
+      "rule": "JSON/markdown leftovers",
+      "removed": 0
+    },
+    {
+      "rule": "raw has line breaks/bullets",
+      "removed": 0
+    }
+  ],
+  "train_categories": {
+    "self_correction": 1290,
+    "fillers": 954,
+    "numbers_dates": 913,
+    "technical": 890,
+    "symbols_math": 781,
+    "lists": 716,
+    "false_starts": 697,
+    "already_clean": 657,
+    "emails_urls_names": 545,
+    "code_dictation": 472,
+    "spoken_commands": 469,
+    "no_punctuation": 462,
+    "mixed": 433
+  },
+  "train_domains": {
+    "computer_science": 3608,
+    "everyday_life": 874,
+    "mathematics": 793,
+    "business_finance": 612,
+    "english_language": 612,
+    "work_office": 584,
+    "physics": 473,
+    "biology_medicine": 444,
+    "chemistry": 386,
+    "arts_media_sport": 322,
+    "education_study": 292,
+    "history_society": 279
+  },
+  "tokens_per_example": {
+    "count": 9279.0,
+    "mean": 222.1,
+    "std": 38.0,
+    "min": 155.0,
+    "50%": 214.0,
+    "90%": 273.0,
+    "99%": 349.0,
+    "max": 491.0
+  },
+  "max_seq_length": 384,
+  "tokenizer": "Qwen/Qwen3.5-0.8B"
+}

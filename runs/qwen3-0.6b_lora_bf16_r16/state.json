@@ -1,0 +1,16 @@
+{
+  "completed_iters": 3480,
+  "elapsed_s": 12584.924450159073,
+  "segments": [
+    {
+      "id": 0,
+      "start_iter": 0,
+      "started": "2026-12-07 13:17:13",
+      "ended": "2026-12-07 16:46:58",
+      "seconds": 12584.9,
+      "returncode": 0,
+      "interrupted": false
+    }
+  ],
+  "trainable_params": "Trainable parameters: 1.693% (10.093M/596.050M)"
+}

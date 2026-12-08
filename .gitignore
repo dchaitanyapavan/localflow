@@ -1,0 +1,36 @@
+.env
+.venv/
+__pycache__/
+models/
+data/raw/
+*.gguf
+*.safetensors
+.DS_Store
+data/audio/
+runs/*/checkpoints/
+runs/*/segments/
+runs/*/adapters_*/
+
+# Personal or superseded: never published
+CV_PROJECT.md
+archive/
+
+# Held back until cleaned copies are made in M7 (home-folder paths, real-provider email addresses)
+data/
+eval/results/
+runs/*/config.json
+runs/*/train_log.txt
+notebooks/01_data_generation.ipynb
+notebooks/02_speech_to_text.ipynb
+notebooks/07_evaluation.ipynb
+.ipynb_checkpoints/
+
+# Swift / Xcode build output
+.build/
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+tools/bin/
+*.p12
+*.keychain-db

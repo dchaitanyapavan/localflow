@@ -1,0 +1,21 @@
+# Core ML on Apple Silicon
+mlx
+mlx-lm
+mlx-whisper
+numpy
+
+# Data generation (OpenRouter is OpenAI-compatible)
+openai
+python-dotenv
+tqdm
+
+# Data processing + metrics
+datasketch
+jiwer
+
+# Notebooks, analysis, plots
+jupyterlab
+ipykernel
+ipywidgets
+pandas
+matplotlib
