@@ -2,7 +2,7 @@ import Foundation
 
 /// Why a piece of text was pasted as dictated instead of cleaned.
 public enum FallbackReason: String, Sendable, Codable, CaseIterable {
-    case loop, tooLong, empty, thinking, lostContent, invented, timeout
+    case loop, tooLong, empty, thinking, lostContent, invented, timeout, failed
 }
 
 /// Checks that keep a misbehaving model from ever pasting garbage.

@@ -3,6 +3,8 @@
 
     python3 tools/fetch_asr_model.py nemotron-560ms
     python3 tools/fetch_asr_model.py nemotron-1120ms
+    python3 tools/fetch_asr_model.py whisper-turbo            (benchmark comparison only)
+    python3 tools/fetch_asr_model.py whisper-turbo-tokenizer
 
 Standard library only. The repo commit is resolved once and written to manifest.json, so the app can later
 download exactly the same bytes and verify them. Re-running resumes: files with a matching size are kept.
@@ -34,7 +36,16 @@ def nemotron(ms: int) -> dict:
     }
 
 
-MODELS = {"nemotron-560ms": nemotron(560), "nemotron-1120ms": nemotron(1120)}
+WHISPER = "openai_whisper-large-v3-v20240930_626MB"
+MODELS = {
+    "nemotron-560ms": nemotron(560),
+    "nemotron-1120ms": nemotron(1120),
+    # "folder" lists only that part of a very large repo.
+    "whisper-turbo": {"repo": "argmaxinc/whisperkit-coreml", "folder": WHISPER, "paths": {f"{WHISPER}/": ""}},
+    # WhisperKit looks for the tokenizer in models/openai/whisper-large-v3 inside its tokenizer folder.
+    "whisper-turbo-tokenizer": {"repo": "openai/whisper-large-v3", "paths": {
+        f: f"models/openai/whisper-large-v3/{f}" for f in ("config.json", "tokenizer.json", "tokenizer_config.json")}},
+}
 
 
 def get_json(url: str):
@@ -62,7 +73,7 @@ def fetch(url: str, dest: Path, size: int) -> str:
 def main(name: str) -> None:
     spec, out = MODELS[name], ROOT / "models" / "asr" / name
     commit = get_json(f"https://huggingface.co/api/models/{spec['repo']}")["sha"]
-    tree = get_json(f"https://huggingface.co/api/models/{spec['repo']}/tree/{commit}?recursive=true")
+    tree = get_json(f"https://huggingface.co/api/models/{spec['repo']}/tree/{commit}/{spec.get('folder', '')}?recursive=true")
     jobs = []
     for item in tree:
         if item["type"] != "file":

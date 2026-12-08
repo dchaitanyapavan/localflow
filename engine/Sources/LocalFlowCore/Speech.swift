@@ -35,6 +35,8 @@ public protocol SpeechRecognizer: Sendable {
     func start() async throws -> AsyncStream<ASREvent>
     /// 16 kHz mono samples in -1…1.
     func feed(_ samples: [Float]) async throws
+    /// The part that won't change any more, so long dictations can be cleaned up while you are still talking.
+    func committedWords() async -> [TimedWord]
     func finish() async throws -> Transcript
     func cancel() async
 }

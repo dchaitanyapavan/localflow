@@ -33,21 +33,8 @@ public struct CleanupOptions: Sendable {
     }
 }
 
-public struct CleanupResult: Sendable {
-    /// What to paste.
-    public var text = ""
-    /// What the model wrote, even if it was rejected.
-    public var modelText = ""
-    /// One entry per piece that was left as dictated.
-    public var fallbacks: [FallbackReason] = []
-    public var retries = 0
-    public var outputTokens = 0
-    public var passes = 0
-    public var duration: Duration = .zero
-}
-
 /// The fine-tuned Qwen3 cleanup model. Runs one request at a time and never touches the network.
-public actor CleanupEngine {
+public actor CleanupEngine: TextCleaner {
     private let model: any LanguageModel
     private let tokenizer: any MLXLMCommon.Tokenizer
     private let stopTokens: Set<Int>
@@ -70,6 +57,8 @@ public actor CleanupEngine {
     }
 
     public func promptTokens(_ raw: String) throws -> [Int] { try Self.prompt(raw, tokenizer) }
+
+    public func cleanPiece(_ text: String) throws -> CleanupResult { try cleanChunk(text, .init()) }
 
     /// Clean a whole dictation, in pieces if it is long.
     public func clean(_ transcript: Transcript, options: CleanupOptions = .init()) throws -> CleanupResult {

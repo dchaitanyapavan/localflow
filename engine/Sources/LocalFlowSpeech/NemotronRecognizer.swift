@@ -14,13 +14,17 @@ public actor NemotronRecognizer: SpeechRecognizer {
     private var isPrepared = false
     private var continuation: AsyncStream<ASREvent>.Continuation?
     private var lastText = ""
+    /// Seconds of silence added before and after each utterance. Without it the model drops first and last words.
+    private let leadIn: Double, leadOut: Double
     private static let format = AVAudioFormat(
         commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
 
-    public init(name: String = "nemotron-560ms", computeUnits: MLComputeUnits = .cpuAndNeuralEngine) {
+    public init(name: String = "nemotron-560ms", leadIn: Double = 0.3, leadOut: Double = 0.3) {
         self.name = name
+        self.leadIn = leadIn
+        self.leadOut = leadOut
         let configuration = MLModelConfiguration()
-        configuration.computeUnits = computeUnits
+        configuration.computeUnits = .cpuAndNeuralEngine
         manager = StreamingNemotronAsrManager(configuration: configuration)
     }
 
@@ -37,6 +41,7 @@ public actor NemotronRecognizer: SpeechRecognizer {
         continuation?.finish()
         let (stream, continuation) = AsyncStream.makeStream(of: ASREvent.self, bufferingPolicy: .bufferingNewest(8))
         self.continuation = continuation
+        try await append(Self.silence(leadIn))
         return stream
     }
 
@@ -52,7 +57,11 @@ public actor NemotronRecognizer: SpeechRecognizer {
         }
     }
 
+    /// The last word may still grow, so it doesn't count yet.
+    public func committedWords() async -> [TimedWord] { Self.words(from: await manager.getTokenTimings()).dropLast() }
+
     public func finish() async throws -> Transcript {
+        try await append(Self.silence(leadOut))
         // finish() handles at most one chunk, so drain the whole ones first.
         try await manager.processBufferedAudio()
         let (text, timings) = try await manager.finishWithTokenTimings()
@@ -69,7 +78,10 @@ public actor NemotronRecognizer: SpeechRecognizer {
         continuation = nil
     }
 
+    private static func silence(_ seconds: Double) -> [Float] { Array(repeating: 0, count: Int(seconds * 16_000)) }
+
     private func append(_ samples: [Float]) async throws {
+        guard !samples.isEmpty else { return }
         guard let buffer = AVAudioPCMBuffer(pcmFormat: Self.format, frameCapacity: AVAudioFrameCount(samples.count)),
             let channel = buffer.floatChannelData?[0]
         else { throw SpeechError.badAudio("could not allocate a \(samples.count)-sample buffer") }
