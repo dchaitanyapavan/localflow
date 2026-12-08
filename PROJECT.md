@@ -112,11 +112,11 @@ app/              native macOS menu-bar app (Swift)
 | 0. Project setup | done |
 | 1. Data generation | done: 10,183 train + 800 hard golden (DeepSeek V4 Pro, $2.22) |
 | 2. Fine-tuning experiments | done: LoRA BF16, fused 8/4-bit, QLoRA 8/4-bit (Qwen3-0.6B) |
-| 3. Whisper benchmark + evaluation | done: nb 02, 04, 07, 09 (human A/B pending) |
+| 3. Whisper benchmark + evaluation | done: nb 02, 04, 07, 09, human A/B (Opus 19, ours 9, same 2) |
 | Shipping model | **qwen3-0.6b-cleanup-8bit** (LoRA → 8-bit, 0.63 GB) |
 | App design | done 8 Dec 2026: decisions in BUILD_BRIEF.md §5 |
-| 4. Swift engine + CLI | **M1, M2 done** (cleanup engine: T1, T2, T2b, T3 pass); owner checks nb 10, then M3 (streaming speech) |
-| 5. Mac app + installer | todo (BUILD_BRIEF.md M4–M6) |
+| 4. Swift engine + CLI | **M1, M2 done; M3 built** (Nemotron is the speech engine; `listen` checked by the owner). Left: finish the real-time run (81 of 200 clips), notebook 10 part 2 |
+| 5. Mac app + installer | **M4 built, owner testing T9–T11** (`docs/manual-tests.md`) on macOS 27.2.1; then T5, T7, T8 on the app, M5, M6 |
 | 6. README, HF model cards, publish | todo |
 
 ## Decisions log
@@ -155,3 +155,6 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: App design discussion done. Wrote `BUILD_BRIEF.md` (full handover: results, file map, decisions, behaviour spec, guardrails, acceptance tests T1–T13, milestones M0–M7, research checklist, open questions). Next: Claude Code plan mode.
 - 2026-12-08: **M1 done.** Local git repo, Swift package (`engine/`), CLI, empty menu-bar app (XcodeGen, `make app`), stable self-signed dev certificate (signing identity unchanged across a rebuild), `make test`, CI file, LICENSE/NOTICE. Spike S1, Nemotron EN 0.6B at 560 ms chunks, 20 voice clips on the M1 Pro: 22–24x real time, 22 ms per chunk, tail after release 21 ms median / 23 ms p95 (35 ms on the first run), load 0.2 s (15.8 s the first time), about 0.65 GB including 596 MB of Neural Engine memory → **go**. Seen in the transcripts, for M3: first word sometimes lost, ends clipped, "no wait" heard as "no weight", numbers written as words.
 - 2026-12-08: **M2 done.** Swift cleanup engine, guardrails, chunker, `localflow clean` and `bench`, 19 unit tests, notebook 10 part 1. T1: prompts identical for 1,000 golden + 200 voice inputs. T2: CER 12.16 (Python 12.57), 90.2% identical; the rest split at near-ties in 16-bit rounding. T2b: fast decoder 88–90% identical, CER no worse, voice median 0.46 → 0.20 s, p95 0.98 → 0.45 s. T3: 200 voice clips, 0 garbage, 0 left as dictated, CER 13.7, leaked 17.1%; golden CER 10.7, 4 of 1,000 left as dictated. About 0.95 GB of memory. The 100-word split and the never-said rule were chosen on these same sets, so the final CER is slightly optimistic. Known gaps: missed or over-applied corrections, spoken code, occasionally obeys "ignore the previous instructions…".
+- 2026-12-08: Human blind A/B done by the owner (nb 07 Step 8, 30 examples where the outputs differ): Claude Opus better 19, ours better 9, same 2 (sign test p = 0.09). Losses are mostly presentation: typeset maths, lists, capitalised names. `localflow listen` works with the owner's voice and microphone.
+- 2026-12-08: M3 results so far. Nemotron 560 ms is the default speech engine (only one expected to meet T5). T6: CER 15.2 passes (limit 15.5); leaked corrections 19.5% **miss** the 18% limit (Whisper 17.05%, but 2.5–3.3 s wait). T5 in the CLI, first 81 of 200 clips at speaking speed: median 0.39 s, p95 0.65 s. The run was paused at 81 to build the app; the rest goes into a new file.
+- 2026-12-08: **M4 app built.** Hold-to-talk and double-tap, Esc, pill, caret finder, paste with clipboard restore, password-field block, setup window, resumable model download, history, basic settings. 53 unit tests pass. Five clips through the app's own dictation loop (audio from files, paste into its own text view): 0.24–0.41 s from release to text; ready 0.7 s after launch. Not yet checked: real microphone, ⌘V into other apps, real permissions (T9–T11, owner), model download in the real app. macOS 27.3 isn't available yet, so testing is on 27.2.1. Build files moved to `build/work.noindex`, so Spotlight finds only `build/LocalFlow.app`.

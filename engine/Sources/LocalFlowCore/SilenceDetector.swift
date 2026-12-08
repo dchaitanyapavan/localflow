@@ -22,6 +22,9 @@ public struct SilenceDetector: Sendable {
         }
     }
 
+    /// Loudness of the last 20 ms.
+    public var level: Float { recent.last ?? 0 }
+
     /// The last 100 ms were at least 26 dB below the loudest moment so far, or close to digital silence.
     public var isQuiet: Bool {
         recent.count == Self.quietFrames && recent.allSatisfy { $0 < max(0.002, loudest * 0.05) }

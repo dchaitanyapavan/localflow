@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-08",
+ "judge": "the project owner, blind, random order",
+ "examples": 30,
+ "selection": "golden examples where the two outputs differ",
+ "model_a": "qwen3-0.6b lora 8-bit (Python, no guardrails)",
+ "model_b": "claude-opus",
+ "a_better": 9,
+ "same": 2,
+ "b_better": 19,
+ "sign_test_p": 0.087,
+ "note": "One judge. Opus often gives itself away with bullet lists, code quotes or typeset maths, so this was not perfectly blind. Most losses are presentation; our model won 3 of 4 filler examples and 3 of 4 symbols/maths examples."
+}

@@ -1,0 +1,166 @@
+[
+ {
+  "name": "nemotron-560ms",
+  "repo": "FluidInference/nemotron-speech-streaming-en-0.6b-coreml",
+  "commit": "0651794847e50f9687bcaa096c3f8ec696ac6fc4",
+  "files": [
+   {
+    "remote": "nemotron_coreml_560ms/decoder.mlmodelc/analytics/coremldata.bin",
+    "path": "decoder.mlmodelc/analytics/coremldata.bin",
+    "size": 243,
+    "sha256": "bca0e343fa0d698de8bdb22c66fd377b79104f606b1bfffc90931fe2161029b8"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder.mlmodelc/coremldata.bin",
+    "path": "decoder.mlmodelc/coremldata.bin",
+    "size": 493,
+    "sha256": "4d0549ac72a38abdcbe7927f2b7d488386d6b96f1f5e837d93ba9e379de04f4e"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder.mlmodelc/model.mil",
+    "path": "decoder.mlmodelc/model.mil",
+    "size": 13093,
+    "sha256": "8298f16d3926565b77732b549fa9c64fedebb2e5a29a76e33d0b2e970e93ae69"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder.mlmodelc/weights/weight.bin",
+    "path": "decoder.mlmodelc/weights/weight.bin",
+    "size": 14429952,
+    "sha256": "d9758e49f9b2b9a0462c933256663d4174209739e62f0ddc14e4147bc50e7818"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder_joint.mlmodelc/analytics/coremldata.bin",
+    "path": "decoder_joint.mlmodelc/analytics/coremldata.bin",
+    "size": 243,
+    "sha256": "d46ecf790a728d91b8962ec62e597980e288e66c775e45429bf734b54c658ffc"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder_joint.mlmodelc/coremldata.bin",
+    "path": "decoder_joint.mlmodelc/coremldata.bin",
+    "size": 514,
+    "sha256": "d9a7f7cfece967a69dca59b3fc3cc7d1ecff93ad2815ac3ba6b47e057db22172"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder_joint.mlmodelc/model.mil",
+    "path": "decoder_joint.mlmodelc/model.mil",
+    "size": 17146,
+    "sha256": "517bb31cf87eb8aa80adaa8c3fee2df0fd7d7dd0c8791e615c5023886c39d572"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/decoder_joint.mlmodelc/weights/weight.bin",
+    "path": "decoder_joint.mlmodelc/weights/weight.bin",
+    "size": 17876866,
+    "sha256": "96cac67a1352e45a2418284779dbd5efe5865159b7b92f328247e5ed31485f52"
+   },
+   {
+    "remote": "encoder-v2/560ms/encoder_int8_v2.mlmodelc/analytics/coremldata.bin",
+    "path": "encoder/encoder_int8_v2.mlmodelc/analytics/coremldata.bin",
+    "size": 243,
+    "sha256": "ef51dbab5c6ce310ce1a537538a4df6b88f13ad5c45c0acaddca055503896daa"
+   },
+   {
+    "remote": "encoder-v2/560ms/encoder_int8_v2.mlmodelc/coremldata.bin",
+    "path": "encoder/encoder_int8_v2.mlmodelc/coremldata.bin",
+    "size": 608,
+    "sha256": "864a357ae2eb7d6b38ced73d5f23c908096a256516afa498c6730778767ec404"
+   },
+   {
+    "remote": "encoder-v2/560ms/encoder_int8_v2.mlmodelc/model.mil",
+    "path": "encoder/encoder_int8_v2.mlmodelc/model.mil",
+    "size": 982983,
+    "sha256": "a41de82c2bf695dfe83c63a87eb6892c52f09321c8bbca7838f23dfcae861b17"
+   },
+   {
+    "remote": "encoder-v2/560ms/encoder_int8_v2.mlmodelc/weights/weight.bin",
+    "path": "encoder/encoder_int8_v2.mlmodelc/weights/weight.bin",
+    "size": 589057600,
+    "sha256": "8ced31411f7903eaec52de85e94c7847228f3e44028d8f0040800e5603943a40"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/joint.mlmodelc/analytics/coremldata.bin",
+    "path": "joint.mlmodelc/analytics/coremldata.bin",
+    "size": 243,
+    "sha256": "478804308534c7f9cab1030aa9ce19ddf672fcd15deba633fe3ed5da8f53b103"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/joint.mlmodelc/coremldata.bin",
+    "path": "joint.mlmodelc/coremldata.bin",
+    "size": 401,
+    "sha256": "46363626fd89730ade6e6461e8be808c7fade198fb0df63db83fb00ed033abb2"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/joint.mlmodelc/model.mil",
+    "path": "joint.mlmodelc/model.mil",
+    "size": 5064,
+    "sha256": "73bcc51b58ff73c7620e31a2c32dc5ef4939e8ec2a77ec22242303422bfafba4"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/joint.mlmodelc/weights/weight.bin",
+    "path": "joint.mlmodelc/weights/weight.bin",
+    "size": 3446978,
+    "sha256": "d1d45514a91da39f24e264712a9f8b5a2a90e9cbce04bad3f3f74242bea106d5"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/metadata.json",
+    "path": "metadata.json",
+    "size": 438,
+    "sha256": "e8d93e5afa1e5c87257f6e31a5c336058eeba7d6cacd36ba80fbf9758c3916dc"
+   },
+   {
+    "remote": "nemotron_coreml_560ms/tokenizer.json",
+    "path": "tokenizer.json",
+    "size": 18374,
+    "sha256": "a87b5b8a0e0a989fa7db3121f279ce6af70e337feb55ab553b8d0658db70b9d3"
+   }
+  ]
+ },
+ {
+  "name": "cleanup-8bit",
+  "repo": "UNPUBLISHED/localflow-cleanup-8bit",
+  "commit": "main",
+  "files": [
+   {
+    "remote": "chat_template.jinja",
+    "path": "chat_template.jinja",
+    "size": 4168,
+    "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+   },
+   {
+    "remote": "config.json",
+    "path": "config.json",
+    "size": 1021,
+    "sha256": "ba4be8b0002d2c05a4c7a50e8d4a69711caf55f46503ba0eef7762f811d4587d"
+   },
+   {
+    "remote": "generation_config.json",
+    "path": "generation_config.json",
+    "size": 239,
+    "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+   },
+   {
+    "remote": "model.safetensors",
+    "path": "model.safetensors",
+    "size": 633443038,
+    "sha256": "90fdab35ba051a2df73d9b3c1de3d81e1a995eb3fb2c927437cbb72b76010c5a"
+   },
+   {
+    "remote": "model.safetensors.index.json",
+    "path": "model.safetensors.index.json",
+    "size": 49770,
+    "sha256": "9e9d09d5f0eb73a33663314f68b24dd91d33e245ca3af15daed8e69b5adff982"
+   },
+   {
+    "remote": "tokenizer.json",
+    "path": "tokenizer.json",
+    "size": 11422650,
+    "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+   },
+   {
+    "remote": "tokenizer_config.json",
+    "path": "tokenizer_config.json",
+    "size": 729,
+    "sha256": "ee8f6d44bf2353e6d3686c3adaf70e1ccfe9e6ed6822d0ab2f28cafdd7754792"
+   }
+  ]
+ }
+]

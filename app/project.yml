@@ -5,8 +5,11 @@ options:
   bundleIdPrefix: io.github.dchaitanyapavan
   deploymentTarget: { macOS: "15.0" }
   createIntermediateGroups: true
+# Bench is Release plus Session/Bench.swift.
+configs: { Debug: debug, Release: release, Bench: release }
 packages:
   Engine: { path: ../engine }
+  KeyboardShortcuts: { url: https://github.com/sindresorhus/KeyboardShortcuts, exactVersion: 3.1.0 }
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -15,6 +18,9 @@ settings:
     ARCHS: arm64
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    # tools/build_app.sh fills these in for the About window.
+    LF_COMMIT: development
+    LF_BUILD_DATE: local
     ENABLE_HARDENED_RUNTIME: YES
     # tools/build_app.sh signs the finished app; Xcode itself only signs ad hoc.
     CODE_SIGN_STYLE: Manual
@@ -28,6 +34,7 @@ targets:
       - { package: Engine, product: LocalFlowCore }
       - { package: Engine, product: LocalFlowCleanup }
       - { package: Engine, product: LocalFlowSpeech }
+      - { package: KeyboardShortcuts }
     info:
       path: build/Info.plist
       properties:
@@ -37,6 +44,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSMicrophoneUsageDescription: LocalFlow turns what you say into text. Audio is processed on this Mac and never leaves it.
         NSHumanReadableCopyright: Apache License 2.0
+        LFCommit: $(LF_COMMIT)
+        LFBuildDate: $(LF_BUILD_DATE)
     entitlements:
       path: build/LocalFlow.entitlements
       properties: { com.apple.security.device.audio-input: true }
@@ -44,3 +53,4 @@ targets:
       base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow }
       configs:
         Debug: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow.dev }
+        Bench: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow.bench, SWIFT_ACTIVE_COMPILATION_CONDITIONS: BENCH }

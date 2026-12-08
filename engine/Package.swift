@@ -22,7 +22,7 @@ let package = Package(
     ],
     targets: [
         // Pure logic, no ML dependencies: fast to build and test.
-        .target(name: "LocalFlowCore", resources: [.copy("Resources/cleanup_prompt.v1.txt")]),
+        .target(name: "LocalFlowCore", resources: [.copy("Resources/cleanup_prompt.v1.txt"), .copy("Resources/models.json")]),
         .target(
             name: "LocalFlowCleanup",
             dependencies: [
