@@ -1,0 +1,10 @@
+import ArgumentParser
+import LocalFlowCore
+
+@main
+struct LocalFlow: AsyncParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "localflow",
+        abstract: "Fully local dictation engine: speech to clean text.",
+        subcommands: [Spike.self])
+}

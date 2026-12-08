@@ -115,7 +115,7 @@ app/              native macOS menu-bar app (Swift)
 | 3. Whisper benchmark + evaluation | done: nb 02, 04, 07, 09 (human A/B pending) |
 | Shipping model | **qwen3-0.6b-cleanup-8bit** (LoRA → 8-bit, 0.63 GB) |
 | App design | done 8 Dec 2026: decisions in BUILD_BRIEF.md §5 |
-| 4. Swift engine + CLI | next: Claude Code plan mode (BUILD_BRIEF.md M0), then M1–M3 |
+| 4. Swift engine + CLI | M0 plan approved, **M1 done** (toolchain, skeleton, Nemotron go); M2 in progress |
 | 5. Mac app + installer | todo (BUILD_BRIEF.md M4–M6) |
 | 6. README, HF model cards, publish | todo |
 
@@ -129,10 +129,11 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: App is **Mac only** (Apple Silicon); portfolio goal. No Windows/Linux, Tauri, GGUF, Docker, pip package.
 - 2026-12-08: **Native Swift menu-bar app**; cleanup via **MLX Swift** (same MLX 8-bit model, parity test required).
 - 2026-12-08: ASR: **WhisperKit** (built first) vs **Nemotron streaming via FluidAudio**, benchmarked; winner default.
-- 2026-12-08: v1 shows a listening pill near the cursor with background streaming; live text is a later toggle.
+- 2026-12-08: v1 shows a listening pill near the cursor with background streaming; live text is a later toggle. (Superseded the same day: live text is part of the build.)
 - 2026-12-08: Core Swift library + CLI first, then the app. One-line `curl | sh` install; models from HF on first launch.
 - 2026-12-08: No paid Apple account: ad-hoc signed releases, self-signed dev certificate. UX reference: Wispr Flow (patterns only).
 - 2026-12-08: Scope: **one complete build** for daily use + portfolio/CV, not a versioned product (no roadmap, no update channel, no Homebrew). Live text in the pill is part of the build (switchable). Xcode 27.2 + Metal Toolchain installed.
+- 2026-12-08: Build plan approved. Nemotron streaming is built first (Whisper always encodes 30 s, about 1 s per pass, which breaks the 0.6 s target); WhisperKit is the comparison. Faster cleanup decoding (prompt-prefix cache + prompt lookup), judged on quality rather than identical output. Hold Right ⌘, double-tap for hands-free. macOS 15 minimum. Nothing pushed or published before the owner says so.
 
 ## Log
 - 2026-12-06: Project created.
@@ -151,3 +152,4 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: Whisper turbo FP16 on LibriSpeech test-clean (100 clips): WER 2.73% (3.31% before fixing quote-mark normalisation in metrics.py), 8.9x real time, median 0.77 s/clip, 2.48 GB. Added live dictation view requirement (grey provisional → dark committed → swap to cleaned text on release).
 - 2026-12-08: Notebooks 07 and 09 done. Voice end-to-end (200 clips, 6 voices, median 15 s): LoRA 8-bit CER 14.8 vs Whisper-only 34.5, cleanup 0.40 s, total 1.29 s median. LoRA 4-bit loops on voice (CER 28.9). **Shipping model: LoRA 8-bit.** Engine must cap output length, use repetition penalty and fall back to the Whisper transcript on loops. Full results in HANDOFF.md.
 - 2026-12-08: App design discussion done. Wrote `BUILD_BRIEF.md` (full handover: results, file map, decisions, behaviour spec, guardrails, acceptance tests T1–T13, milestones M0–M7, research checklist, open questions). Next: Claude Code plan mode.
+- 2026-12-08: **M1 done.** Local git repo, Swift package (`engine/`), CLI, empty menu-bar app (XcodeGen, `make app`), stable self-signed dev certificate (signing identity unchanged across a rebuild), `make test`, CI file, LICENSE/NOTICE. Spike S1, Nemotron EN 0.6B at 560 ms chunks, 20 voice clips on the M1 Pro: 22–24x real time, 22 ms per chunk, tail after release 21 ms median / 23 ms p95 (35 ms on the first run), load 0.2 s (15.8 s the first time), about 0.65 GB including 596 MB of Neural Engine memory → **go**. Seen in the transcripts, for M3: first word sometimes lost, ends clipped, "no wait" heard as "no weight", numbers written as words.

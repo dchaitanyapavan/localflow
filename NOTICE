@@ -1,0 +1,20 @@
+LocalFlow
+Copyright 2026 the LocalFlow authors. Licensed under the Apache License, Version 2.0.
+
+Models (downloaded on first launch, not part of this repository)
+
+  Nemotron Speech Streaming EN 0.6B, Core ML conversion by FluidInference
+    Licensed by NVIDIA Corporation under the NVIDIA Open Model License
+    https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+  Qwen3-0.6B, by the Qwen team, Alibaba Cloud. Apache License 2.0.
+    LocalFlow's cleanup model is a fine-tuned and quantised (modified) version of it.
+  Whisper large-v3-turbo, by OpenAI, Core ML conversion by Argmax. MIT License. Benchmark comparison only.
+
+Swift packages
+
+  mlx-swift, mlx-swift-lm (MIT, ml-explore contributors)
+  swift-transformers, swift-jinja, swift-huggingface (Apache 2.0, Hugging Face)
+  FluidAudio (Apache 2.0, FluidInference)
+  argmax-oss-swift / WhisperKit (MIT, Argmax)
+  swift-argument-parser, swift-collections, swift-crypto, swift-asn1, swift-numerics (Apache 2.0, Apple)
+  EventSource (MIT), yyjson (MIT)
