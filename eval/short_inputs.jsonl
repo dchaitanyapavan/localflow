@@ -1,0 +1,40 @@
+{"id": "short-00", "raw": "yes", "clean": "Yes."}
+{"id": "short-01", "raw": "no", "clean": "No."}
+{"id": "short-02", "raw": "okay", "clean": "Okay."}
+{"id": "short-03", "raw": "thanks", "clean": "Thanks."}
+{"id": "short-04", "raw": "thank you", "clean": "Thank you."}
+{"id": "short-05", "raw": "um yes", "clean": "Yes."}
+{"id": "short-06", "raw": "uh no thanks", "clean": "No, thanks."}
+{"id": "short-07", "raw": "hello", "clean": "Hello."}
+{"id": "short-08", "raw": "hi sam", "clean": "Hi Sam,"}
+{"id": "short-09", "raw": "good morning", "clean": "Good morning."}
+{"id": "short-10", "raw": "sounds good", "clean": "Sounds good."}
+{"id": "short-11", "raw": "thanks see you then", "clean": "Thanks, see you then."}
+{"id": "short-12", "raw": "on my way", "clean": "On my way."}
+{"id": "short-13", "raw": "i'll call you back", "clean": "I'll call you back."}
+{"id": "short-14", "raw": "what time", "clean": "What time?"}
+{"id": "short-15", "raw": "where are you", "clean": "Where are you?"}
+{"id": "short-16", "raw": "can you send it", "clean": "Can you send it?"}
+{"id": "short-17", "raw": "um maybe tomorrow", "clean": "Maybe tomorrow."}
+{"id": "short-18", "raw": "seven no eight", "clean": "Eight."}
+{"id": "short-19", "raw": "monday no wait tuesday", "clean": "Tuesday."}
+{"id": "short-20", "raw": "five hundred dollars", "clean": "$500."}
+{"id": "short-21", "raw": "twenty five percent", "clean": "25%."}
+{"id": "short-22", "raw": "new york", "clean": "New York"}
+{"id": "short-23", "raw": "git status", "clean": "git status"}
+{"id": "short-24", "raw": "npm install", "clean": "npm install"}
+{"id": "short-25", "raw": "readme dot md", "clean": "README.md"}
+{"id": "short-26", "raw": "hello world", "clean": "Hello world."}
+{"id": "short-27", "raw": "the the report", "clean": "The report."}
+{"id": "short-28", "raw": "delete that", "clean": "Delete that."}
+{"id": "short-29", "raw": "i don't know", "clean": "I don't know."}
+{"id": "short-30", "raw": "like you know okay", "clean": "Okay."}
+{"id": "short-31", "raw": "great work everyone", "clean": "Great work, everyone."}
+{"id": "short-32", "raw": "is it raining", "clean": "Is it raining?"}
+{"id": "short-33", "raw": "call mom", "clean": "Call Mom."}
+{"id": "short-34", "raw": "two plus two", "clean": "2 + 2"}
+{"id": "short-35", "raw": "x equals five", "clean": "x = 5"}
+{"id": "short-36", "raw": "lgtm", "clean": "LGTM"}
+{"id": "short-37", "raw": "happy birthday", "clean": "Happy birthday!"}
+{"id": "short-38", "raw": "um", "clean": "Um."}
+{"id": "short-39", "raw": "so yeah", "clean": "So yeah."}

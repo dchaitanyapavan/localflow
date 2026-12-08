@@ -1,0 +1,258 @@
+{
+ "T1_golden": {
+  "identical": 1000,
+  "n": 1000
+ },
+ "T1_voice": {
+  "identical": 200,
+  "n": 200
+ },
+ "T2": [
+  {
+   "set": "golden",
+   "engine": "Python",
+   "n": 1000,
+   "cer": 12.568223698462633,
+   "runaways": 6,
+   "cer_no_runaways": 10.125132280336887,
+   "leaked": 14.308313983057547,
+   "median_s": 0.3839459369992255,
+   "p95_s": 0.8351865410004393
+  },
+  {
+   "set": "golden",
+   "engine": "Swift plain (vs Python)",
+   "n": 1000,
+   "cer": 12.157020240815255,
+   "runaways": 5,
+   "cer_no_runaways": 10.234751787947223,
+   "leaked": 14.309032916160822,
+   "identical": 90.2,
+   "median_s": 0.460355125,
+   "p95_s": 1.018268709
+  },
+  {
+   "set": "golden",
+   "engine": "Swift fast (vs Swift plain)",
+   "n": 1000,
+   "cer": 11.686422473789673,
+   "runaways": 4,
+   "cer_no_runaways": 10.250693562547886,
+   "leaked": 14.568058522161515,
+   "identical": 88.3,
+   "median_s": 0.252308625,
+   "p95_s": 0.599695917
+  },
+  {
+   "set": "voice",
+   "engine": "Python",
+   "n": 200,
+   "cer": 14.815656529562741,
+   "runaways": 0,
+   "cer_no_runaways": 14.815656529562741,
+   "leaked": 16.580988455988454,
+   "median_s": 0.40361762499924225,
+   "p95_s": 0.8318817500003206
+  },
+  {
+   "set": "voice",
+   "engine": "Swift plain (vs Python)",
+   "n": 200,
+   "cer": 15.010714308562465,
+   "runaways": 0,
+   "cer_no_runaways": 15.010714308562465,
+   "leaked": 16.87168613040706,
+   "identical": 89.0,
+   "median_s": 0.461376479,
+   "p95_s": 0.97665675
+  },
+  {
+   "set": "voice",
+   "engine": "Swift fast (vs Swift plain)",
+   "n": 200,
+   "cer": 14.985058657650463,
+   "runaways": 0,
+   "cer_no_runaways": 14.985058657650463,
+   "leaked": 16.75540706063962,
+   "identical": 90.5,
+   "median_s": 0.195023792,
+   "p95_s": 0.445596042
+  }
+ ],
+ "penalty_sweep": [
+  {
+   "set": "voice",
+   "penalty": "no penalty",
+   "cer": 14.10428942688123,
+   "leaked": 17.336802409476828,
+   "better": 0,
+   "worse": 0,
+   "left as dictated": 1
+  },
+  {
+   "set": "voice",
+   "penalty": "retry once at 1.05",
+   "cer": 13.852366349958153,
+   "leaked": 17.046104735058222,
+   "better": 1,
+   "worse": 0,
+   "left as dictated": 0
+  },
+  {
+   "set": "voice",
+   "penalty": "retry once at 1.1",
+   "cer": 13.846597119188925,
+   "leaked": 17.046104735058222,
+   "better": 1,
+   "worse": 0,
+   "left as dictated": 0
+  },
+  {
+   "set": "voice",
+   "penalty": "always 1.02",
+   "cer": 14.129532185699636,
+   "leaked": 17.536137957649586,
+   "better": 7,
+   "worse": 25,
+   "left as dictated": 1
+  },
+  {
+   "set": "voice",
+   "penalty": "always 1.05",
+   "cer": 13.85323097487952,
+   "leaked": 17.264127990872176,
+   "better": 18,
+   "worse": 36,
+   "left as dictated": 0
+  },
+  {
+   "set": "voice",
+   "penalty": "always 1.1",
+   "cer": 14.55752626134622,
+   "leaked": 18.88880499345616,
+   "better": 36,
+   "worse": 67,
+   "left as dictated": 0
+  },
+  {
+   "set": "golden",
+   "penalty": "no penalty",
+   "cer": 10.662867297508054,
+   "leaked": 15.106809016428024,
+   "better": 0,
+   "worse": 0,
+   "left as dictated": 5
+  },
+  {
+   "set": "golden",
+   "penalty": "retry once at 1.05",
+   "cer": 10.662867297508054,
+   "leaked": 15.106809016428024,
+   "better": 0,
+   "worse": 0,
+   "left as dictated": 5
+  },
+  {
+   "set": "golden",
+   "penalty": "retry once at 1.1",
+   "cer": 10.662867297508054,
+   "leaked": 15.106809016428024,
+   "better": 0,
+   "worse": 0,
+   "left as dictated": 5
+  },
+  {
+   "set": "golden",
+   "penalty": "always 1.02",
+   "cer": 10.659231030856663,
+   "leaked": 15.02265281179872,
+   "better": 84,
+   "worse": 124,
+   "left as dictated": 4
+  },
+  {
+   "set": "golden",
+   "penalty": "always 1.05",
+   "cer": 10.790506080669486,
+   "leaked": 15.250055236710041,
+   "better": 135,
+   "worse": 199,
+   "left as dictated": 4
+  },
+  {
+   "set": "golden",
+   "penalty": "always 1.1",
+   "cer": 11.198727769704,
+   "leaked": 15.632039800189265,
+   "better": 179,
+   "worse": 340,
+   "left as dictated": 3
+  }
+ ],
+ "long_dictations": [
+  {
+   "split at": "one piece",
+   "cer": 43.33103394533202,
+   "worst cer": 108.8992974238876,
+   "shortest output / reference": 0.22967812329514456
+  },
+  {
+   "split at": "150 words",
+   "cer": 15.728245882728102,
+   "worst cer": 30.656934306569344,
+   "shortest output / reference": 0.7992362247681397
+  },
+  {
+   "split at": "125 words",
+   "cer": 15.036514570212246,
+   "worst cer": 27.79805352798054,
+   "shortest output / reference": 0.8122015915119364
+  },
+  {
+   "split at": "100 words",
+   "cer": 14.262582201459038,
+   "worst cer": 25.568181818181817,
+   "shortest output / reference": 0.9204244031830239
+  },
+  {
+   "split at": "75 words",
+   "cer": 14.43951276688474,
+   "worst cer": 26.216545012165447,
+   "shortest output / reference": 0.9573863636363636
+  },
+  {
+   "split at": "50 words",
+   "cer": 14.903382915647628,
+   "worst cer": 23.390151515151516,
+   "shortest output / reference": 0.9251893939393939
+  },
+  {
+   "split at": "clip by clip",
+   "cer": 13.944743403083493,
+   "worst cer": 25.568181818181817
+  }
+ ],
+ "short_exact": 27,
+ "T3_final": [
+  {
+   "set": "voice",
+   "n": 200,
+   "cer": 13.684761231154285,
+   "leaked": 17.046104735058222,
+   "left as dictated": 0,
+   "retries": 1,
+   "median_s": 0.19768047900000002,
+   "p95_s": 0.4563335
+  },
+  {
+   "set": "golden",
+   "n": 1000,
+   "cer": 10.698943099809364,
+   "leaked": 15.034646106186822,
+   "left as dictated": 4,
+   "retries": 2,
+   "median_s": 0.25446395850000003,
+   "p95_s": 0.615583667
+  }
+ ]
+}

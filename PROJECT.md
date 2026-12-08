@@ -115,7 +115,7 @@ app/              native macOS menu-bar app (Swift)
 | 3. Whisper benchmark + evaluation | done: nb 02, 04, 07, 09 (human A/B pending) |
 | Shipping model | **qwen3-0.6b-cleanup-8bit** (LoRA → 8-bit, 0.63 GB) |
 | App design | done 8 Dec 2026: decisions in BUILD_BRIEF.md §5 |
-| 4. Swift engine + CLI | M0 plan approved, **M1 done** (toolchain, skeleton, Nemotron go); M2 in progress |
+| 4. Swift engine + CLI | **M1, M2 done** (cleanup engine: T1, T2, T2b, T3 pass); owner checks nb 10, then M3 (streaming speech) |
 | 5. Mac app + installer | todo (BUILD_BRIEF.md M4–M6) |
 | 6. README, HF model cards, publish | todo |
 
@@ -134,6 +134,7 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: No paid Apple account: ad-hoc signed releases, self-signed dev certificate. UX reference: Wispr Flow (patterns only).
 - 2026-12-08: Scope: **one complete build** for daily use + portfolio/CV, not a versioned product (no roadmap, no update channel, no Homebrew). Live text in the pill is part of the build (switchable). Xcode 27.2 + Metal Toolchain installed.
 - 2026-12-08: Build plan approved. Nemotron streaming is built first (Whisper always encodes 30 s, about 1 s per pass, which breaks the 0.6 s target); WhisperKit is the comparison. Faster cleanup decoding (prompt-prefix cache + prompt lookup), judged on quality rather than identical output. Hold Right ⌘, double-tap for hands-free. macOS 15 minimum. Nothing pushed or published before the owner says so.
+- 2026-12-08: Cleanup engine settings (nb 10): fast decoder (prefix cache + 7-token prompt lookup); no always-on repetition penalty, one retry at 1.1 after a loop; long dictations split at 100 words, not 150; extra guardrail: over 40% of output words never said → paste the dictated text.
 
 ## Log
 - 2026-12-06: Project created.
@@ -153,3 +154,4 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: Notebooks 07 and 09 done. Voice end-to-end (200 clips, 6 voices, median 15 s): LoRA 8-bit CER 14.8 vs Whisper-only 34.5, cleanup 0.40 s, total 1.29 s median. LoRA 4-bit loops on voice (CER 28.9). **Shipping model: LoRA 8-bit.** Engine must cap output length, use repetition penalty and fall back to the Whisper transcript on loops. Full results in HANDOFF.md.
 - 2026-12-08: App design discussion done. Wrote `BUILD_BRIEF.md` (full handover: results, file map, decisions, behaviour spec, guardrails, acceptance tests T1–T13, milestones M0–M7, research checklist, open questions). Next: Claude Code plan mode.
 - 2026-12-08: **M1 done.** Local git repo, Swift package (`engine/`), CLI, empty menu-bar app (XcodeGen, `make app`), stable self-signed dev certificate (signing identity unchanged across a rebuild), `make test`, CI file, LICENSE/NOTICE. Spike S1, Nemotron EN 0.6B at 560 ms chunks, 20 voice clips on the M1 Pro: 22–24x real time, 22 ms per chunk, tail after release 21 ms median / 23 ms p95 (35 ms on the first run), load 0.2 s (15.8 s the first time), about 0.65 GB including 596 MB of Neural Engine memory → **go**. Seen in the transcripts, for M3: first word sometimes lost, ends clipped, "no wait" heard as "no weight", numbers written as words.
+- 2026-12-08: **M2 done.** Swift cleanup engine, guardrails, chunker, `localflow clean` and `bench`, 19 unit tests, notebook 10 part 1. T1: prompts identical for 1,000 golden + 200 voice inputs. T2: CER 12.16 (Python 12.57), 90.2% identical; the rest split at near-ties in 16-bit rounding. T2b: fast decoder 88–90% identical, CER no worse, voice median 0.46 → 0.20 s, p95 0.98 → 0.45 s. T3: 200 voice clips, 0 garbage, 0 left as dictated, CER 13.7, leaked 17.1%; golden CER 10.7, 4 of 1,000 left as dictated. About 0.95 GB of memory. The 100-word split and the never-said rule were chosen on these same sets, so the final CER is slightly optimistic. Known gaps: missed or over-applied corrections, spoken code, occasionally obeys "ignore the previous instructions…".
