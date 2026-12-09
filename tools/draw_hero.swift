@@ -1,23 +1,27 @@
 // Draws the picture at the top of the README: the pill with the words as heard, then the clean text pasted into a window.
 // The two texts are a real run of LocalFlow's speech and cleanup models on one sentence spoken by the macOS voice
-// Samantha (`localflow run`), not made up.
+// Samantha (`localflow run`), not made up. Solid white background, so it reads on GitHub's light and dark themes alike
+// (GitHub picks light/dark image pairs from the computer's setting, not its own theme).
 //
-//     swift tools/draw_hero.swift light docs/media/hero-light.png
-//     swift tools/draw_hero.swift dark docs/media/hero-dark.png
+//     swift tools/draw_hero.swift docs/media/hero.png
 import AppKit
 
-let dark = CommandLine.arguments[1] == "dark"
+let dark = false
+let pad = 28.0
 let heardSettled = "Hi Sam. Um, can we move the review to Friday at uh seven no wait eight and could you bring the"
 let heardProvisional = " the Q three numbers"
 let pasted = "Hi Sam. Can we move the review to Friday at 8 and could you bring the Q3 numbers?"
 
-let width = 800.0, height = 214.0, scale = 2.0
+let width = 800.0 + 2 * pad, height = 214.0 + 2 * pad, scale = 2.0
 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale), bitsPerSample: 8,
                            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
 let cg = NSGraphicsContext(bitmapImageRep: rep)!.cgContext
 cg.translateBy(x: 0, y: height * scale)
 cg.scaleBy(x: scale, y: -scale)
 NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)   // top-left origin from here on
+NSColor.white.setFill()
+NSRect(x: 0, y: 0, width: width, height: height).fill()
+cg.translateBy(x: pad, y: pad)
 
 func color(_ hex: UInt32, _ alpha: Double = 1) -> NSColor {
     NSColor(srgbRed: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255, alpha: alpha)
@@ -125,5 +129,5 @@ let footerTop = window.maxY + 22
 text(NSAttributedString(string: "About 0.4 s after you let go  ·  speech and cleanup both run on your Mac",
                         attributes: [.font: font(14, .medium), .foregroundColor: accent]), x: 0, top: footerTop, width: 800)
 
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(filePath: CommandLine.arguments[2]))
-print("wrote \(CommandLine.arguments[2])")
+try! rep.representation(using: .png, properties: [:])!.write(to: URL(filePath: CommandLine.arguments[1]))
+print("wrote \(CommandLine.arguments[1])")

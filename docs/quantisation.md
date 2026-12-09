@@ -72,10 +72,7 @@ QLoRA is slightly better on text. On voice the two 8-bit models are 0.3 CER poin
 
 The deciding factor is speed. The QLoRA adapter stays separate from the base, so every token pays for the extra adapter maths: cleanup takes 0.60 to 0.62 s, against 0.40 s for the fused model. Total median wait for a dictation was 1.51 s against 1.29 s. The fused model is also a plain model folder with no adapter to load. Two things I did not test: merging a QLoRA adapter into its base, which would remove the speed gap, and any QAT (quantisation-aware training) run. Neither looked likely to beat a tie on quality.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../reports/figures/readme/variants-dark.png">
-  <img src="../reports/figures/readme/variants-light.png" alt="Character error rate on 1,000 hard examples, with model size, for every variant and Claude Opus.">
-</picture>
+<img src="../reports/figures/readme/variants.png" alt="Character error rate on 1,000 hard examples, with model size, for every variant and Claude Opus.">
 
 ## What I'd do differently
 

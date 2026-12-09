@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Write engine/Sources/LocalFlowCore/Resources/models.json: what the app downloads, with sizes and checksums.
 
-    python3 tools/make_models_json.py [--cleanup-repo OWNER/NAME --cleanup-commit SHA]
+    python3 tools/make_models_json.py --cleanup-commit SHA
 
-The cleanup model isn't published yet, so its repo is a placeholder until then (tools/serve_models.py serves it locally).
+SHA is the Hugging Face commit of the 8-bit cleanup model, so every download is that exact version.
+tools/serve_models.py can still serve the same files locally for testing.
 """
 import argparse
 import hashlib
@@ -16,8 +17,8 @@ FILES = ["chat_template.jinja", "config.json", "generation_config.json", "model.
          "tokenizer.json", "tokenizer_config.json"]
 
 args = argparse.ArgumentParser()
-args.add_argument("--cleanup-repo", default="UNPUBLISHED/localflow-cleanup-8bit")
-args.add_argument("--cleanup-commit", default="main")
+args.add_argument("--cleanup-repo", default="dchaitanyapavan/localflow-cleanup-qwen3-0.6b-8bit")
+args.add_argument("--cleanup-commit", required=True, help="the model repo's commit hash")
 args = args.parse_args()
 
 

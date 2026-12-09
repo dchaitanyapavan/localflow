@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>Talk, and clean text appears where you're typing. Everything runs on your Mac.</b><br>
-  A dictation app for Apple Silicon with a small cleanup model I fine-tuned on a laptop.<br>
+  A dictation app for Apple Silicon Macs with a small cleanup model I fine-tuned on a laptop.<br>
+  <b>Mac only for now:</b> there is no Windows, Linux or iPhone version.<br>
   Every experiment, the notebooks and the Swift app are in this repository.
 </p>
 
@@ -17,10 +18,7 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">
-    <img src="docs/media/hero-light.png" width="800" alt="While you talk, a pill shows the words as heard: 'Hi Sam. Um, can we move the review to Friday at uh seven no wait eight and could you bring the the Q three numbers'. When you let go, this is pasted: 'Hi Sam. Can we move the review to Friday at 8 and could you bring the Q3 numbers?'">
-  </picture>
+  <img src="docs/media/hero.png" width="800" alt="While you talk, a pill shows the words as heard: 'Hi Sam. Um, can we move the review to Friday at uh seven no wait eight and could you bring the the Q three numbers'. When you let go, this is pasted: 'Hi Sam. Can we move the review to Friday at 8 and could you bring the Q3 numbers?'">
   <br><sub>A real run: the sentence was spoken by a macOS voice and went through LocalFlow's own speech and cleanup models.</sub>
 </p>
 
@@ -35,7 +33,8 @@ No account, no cloud, no audio saved to disk.
 curl -fsSL https://raw.githubusercontent.com/dchaitanyapavan/localflow/main/install.sh | sh
 ```
 
-Needs a Mac with **Apple Silicon** (M1 or later), **macOS 15** or later, and about **1.5 GB** of disk space. The download is
+**LocalFlow only works on Macs at the moment.** It needs **Apple Silicon** (M1 or later), **macOS 15** or later, and about
+**1.5 GB** of disk space. Intel Macs, Windows and Linux aren't supported. The download is
 15 MB; on first launch it downloads its two models (1.3 GB) from Hugging Face and checks them. That's the only time it uses
 the network. Running the line again updates the app and keeps your settings.
 [Uninstall](uninstall.sh) the same way with `uninstall.sh`.
@@ -68,10 +67,7 @@ on about **1 in 5** dictations with a correction in them. [More on what it gets 
 
 ## Results
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/readme/hero-dark.png">
-  <img src="reports/figures/readme/hero-light.png" alt="Bar charts. Errors: speech recognition only 34.5%, with cleanup at the end 14.8%, LocalFlow app 15.1%. Wait after you stop talking: 0.89 s, 1.29 s and 0.40 s.">
-</picture>
+<img src="reports/figures/readme/hero.png" alt="Bar charts. Errors: speech recognition only 34.5%, with cleanup at the end 14.8%, LocalFlow app 15.1%. Wait after you stop talking: 0.89 s, 1.29 s and 0.40 s.">
 
 200 dictations (median 15 seconds) spoken by six macOS voices. Speech recognition alone leaves every "um" and every
 spoken correction in, so a third of the characters are wrong compared with what you meant to write. Cleaning it afterwards
@@ -91,10 +87,7 @@ moment the paste is read. [Notebook 10](notebooks/10_swift_engine_benchmark.ipyn
 
 <details>
 <summary><b>Latency curve, live text on and off</b></summary>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/readme/latency-dark.png">
-  <img src="reports/figures/readme/latency-light.png" alt="Cumulative curves of release-to-text time for live text on and off; they overlap, 50% by 0.4 s and 95% by 0.74 s.">
-</picture>
+<img src="reports/figures/readme/latency.png" alt="Cumulative curves of release-to-text time for live text on and off; they overlap, 50% by 0.4 s and 95% by 0.74 s.">
 </details>
 
 ## How it works
@@ -137,10 +130,7 @@ LLM? Each step is a notebook you can read or rerun.
 7. **Swift engine and app** ([10](notebooks/10_swift_engine_benchmark.ipynb)): the same model in MLX Swift, checked
    token-for-token against Python, then streaming speech, then the app.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/readme/variants-dark.png">
-  <img src="reports/figures/readme/variants-light.png" alt="Character error rate on 1,000 hard examples: base 48.0%, LoRA 16-bit 12.2%, LoRA 8-bit (shipped) 12.6%, LoRA 4-bit 14.1%, QLoRA 8-bit 11.7%, QLoRA 4-bit 11.2%, Claude Opus 9.5%.">
-</picture>
+<img src="reports/figures/readme/variants.png" alt="Character error rate on 1,000 hard examples: base 48.0%, LoRA 16-bit 12.2%, LoRA 8-bit (shipped) 12.6%, LoRA 4-bit 14.1%, QLoRA 8-bit 11.7%, QLoRA 4-bit 11.2%, Claude Opus 9.5%.">
 
 QLoRA scores slightly better on this text set, but on voice the two are level (CER 14.5 vs 14.8, with slightly more
 corrections left in), and QLoRA's unfused adapter is slower, so the fused LoRA 8-bit model ships. The longer story, with the dead ends, is in [docs/](docs/).
@@ -166,10 +156,7 @@ corrections left in), and QLoRA's unfused adapter is slower, so the fused LoRA 8
 - 8-bit is lossless on voice, but on maths and symbols CER rises from 19.7 to 24.4.
 - Only 31% of inputs that were already clean come back untouched (Opus 24%), so it does sometimes fix what wasn't broken.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="reports/figures/readme/human_ab-dark.png">
-  <img src="reports/figures/readme/human_ab-light.png" alt="Blind A/B over 30 pairs: Claude Opus better 19, same 2, LocalFlow better 9.">
-</picture>
+<img src="reports/figures/readme/human_ab.png" alt="Blind A/B over 30 pairs: Claude Opus better 19, same 2, LocalFlow better 9.">
 </details>
 
 ## Privacy

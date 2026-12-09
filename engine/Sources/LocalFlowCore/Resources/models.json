@@ -116,8 +116,8 @@
  },
  {
   "name": "cleanup-8bit",
-  "repo": "UNPUBLISHED/localflow-cleanup-8bit",
-  "commit": "main",
+  "repo": "dchaitanyapavan/localflow-cleanup-qwen3-0.6b-8bit",
+  "commit": "6c318f95f76108b8595e203a33c9add591e01c26",
   "files": [
    {
     "remote": "chat_template.jinja",

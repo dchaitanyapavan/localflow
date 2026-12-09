@@ -73,10 +73,7 @@ I compared 30 pairs, LocalFlow 8-bit against Claude Opus, in random order with n
 
 A sign test gives p = 0.087: suggestive, not certain at the usual 5% level. As `reports/human_ab_summary.json` notes, there is one judge, and Opus often gives itself away with bullet lists, code quotes or typeset maths, so it was not perfectly blind. Most losses were presentation. LocalFlow won 3 of 4 filler examples and 3 of 4 symbols and maths examples.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../reports/figures/readme/human_ab-dark.png">
-  <img src="../reports/figures/readme/human_ab-light.png" alt="Blind A/B over 30 pairs: Claude Opus better 19, same 2, LocalFlow better 9.">
-</picture>
+<img src="../reports/figures/readme/human_ab.png" alt="Blind A/B over 30 pairs: Claude Opus better 19, same 2, LocalFlow better 9.">
 
 ## 4. Voice end to end
 
@@ -136,10 +133,7 @@ In the command-line runs, audio arrives at speaking speed and recording continue
 
 One of the 400 runs timed out and is missing, hence 199. Live text adds 0.1 ms at the median (limit 20 ms). In the command-line run the median time splits into 0.05 s of extra recording, 0.06 s for the last speech chunk and 0.27 s for cleanup. The slowest pastes (1.0 to 1.35 s) are dictations of 44 to 77 words, where cleanup alone takes about a second.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../reports/figures/readme/latency-dark.png">
-  <img src="../reports/figures/readme/latency-light.png" alt="Cumulative curves of release-to-text time with live text on and off">
-</picture>
+<img src="../reports/figures/readme/latency.png" alt="Cumulative curves of release-to-text time with live text on and off">
 
 The faster decoder (it guesses the next 7 tokens by copying from the input, and reuses the work for the fixed 132-token instructions) cut the voice median cleanup time from 0.46 to 0.20 s and the p95 from 0.98 to 0.45 s. Its output is not identical to plain decoding (88 to 90% identical), so I judged it on quality: CER 15.0 on voice, as with plain decoding.
 
