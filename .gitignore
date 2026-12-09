@@ -36,3 +36,8 @@ DerivedData/
 tools/bin/
 *.p12
 *.keychain-db
+
+# Local working notes, kept on this Mac only
+CLAUDE.md
+HANDOFF.md
+BUILD_BRIEF.md
