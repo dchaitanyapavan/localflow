@@ -7,7 +7,7 @@
 <p align="center">
   <b>Talk, and clean text appears where you're typing. Everything runs on your Mac.</b><br>
   A dictation app for Apple Silicon with a small cleanup model I fine-tuned on a laptop.<br>
-  The training data, every experiment and the Swift app are all in this repository.
+  Every experiment, the notebooks and the Swift app are in this repository.
 </p>
 
 <p align="center">
@@ -16,9 +16,12 @@
   <a href="LICENSE"><img alt="Licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-666666"></a>
 </p>
 
-<!-- TODO(owner): record the demo, see docs/demo-recording.md -->
 <p align="center">
-  <img src="docs/media/demo.gif" width="760" alt="Holding a key and saying 'um, let's meet at seven, no, eight': grey words appear as they're heard, then the clean sentence is pasted into an email">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">
+    <img src="docs/media/hero-light.png" width="800" alt="While you talk, a pill shows the words as heard: 'Hi Sam. Um, can we move the review to Friday at uh seven no wait eight and could you bring the the Q three numbers'. When you let go, this is pasted: 'Hi Sam. Can we move the review to Friday at 8 and could you bring the Q3 numbers?'">
+  </picture>
+  <br><sub>A real run: the sentence was spoken by a macOS voice and went through LocalFlow's own speech and cleanup models.</sub>
 </p>
 
 You hold a key and talk the way you actually talk: "um", restarts, "no wait, I mean Thursday". Words show up in a small pill
