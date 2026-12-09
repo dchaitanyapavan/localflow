@@ -139,8 +139,8 @@ LLM? Each step is a notebook you can read or rerun.
   <img src="reports/figures/readme/variants-light.png" alt="Character error rate on 1,000 hard examples: base 48.0%, LoRA 16-bit 12.2%, LoRA 8-bit (shipped) 12.6%, LoRA 4-bit 14.1%, QLoRA 8-bit 11.7%, QLoRA 4-bit 11.2%, Claude Opus 9.5%.">
 </picture>
 
-QLoRA scores slightly better on this text set, but not on voice, and its unfused adapter is slower, so the fused LoRA 8-bit
-model ships. The longer story, with the dead ends, is in [docs/](docs/).
+QLoRA scores slightly better on this text set, but on voice the two are level (CER 14.5 vs 14.8, with slightly more
+corrections left in), and QLoRA's unfused adapter is slower, so the fused LoRA 8-bit model ships. The longer story, with the dead ends, is in [docs/](docs/).
 
 ## What it gets wrong
 
@@ -149,7 +149,8 @@ model ships. The longer story, with the dead ends, is in [docs/](docs/).
   ("Tuesday, sorry, Wednesday") work well.
 - **Presentation.** Claude Opus writes lists, typeset maths and capitalised names better. In my blind A/B of 30 examples where
   the two differ, Opus won 19, LocalFlow 9, 2 the same (one judge, p = 0.09).
-- **Code and technical terms** are its weakest categories. Spoken code is hard for the speech model too.
+- **Maths and symbols, lists and code** are its weakest categories on the text set, and the gap to Claude Opus is widest on
+  maths and technical terms. Spoken code is hard for the speech model too.
 - **Not tested on many real voices.** The 200 test clips are macOS voices. LibriSpeech shows the speech model is fine on
   real people, and I use it daily, but accents and noisy rooms haven't been measured.
 - **English only.**

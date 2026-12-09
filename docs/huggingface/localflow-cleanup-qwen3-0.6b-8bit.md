@@ -103,7 +103,7 @@ same 2 (sign test p = 0.09). Most losses are presentation: lists, typeset maths,
 
 - **English only**, trained on synthetic data. The test voices are synthetic too.
 - **Restructuring corrections** ("no wait, it was the western part that fell") are left in about 1 time in 5.
-- Weakest on code dictation, lists, technical terms, symbols and maths. 8-bit raises maths/symbols CER from 19.7 to 24.4
+- Weakest on symbols and maths, lists, self-corrections and code dictation. 8-bit raises maths/symbols CER from 19.7 to 24.4
   compared with 16-bit, while other categories are unchanged.
 - It sometimes edits text that was already clean (31% of clean inputs come back untouched).
 - The reference answers come from the same teacher model as the training data, which flatters CER.
