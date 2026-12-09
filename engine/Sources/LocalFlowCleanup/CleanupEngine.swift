@@ -56,6 +56,9 @@ public actor CleanupEngine: TextCleaner {
         eval(prefixState)
     }
 
+    /// Give back memory MLX keeps for reuse. Call after the last engine is released.
+    public static func releaseMemory() { Memory.clearCache() }
+
     public func promptTokens(_ raw: String) throws -> [Int] { try Self.prompt(raw, tokenizer) }
 
     public func cleanPiece(_ text: String) throws -> CleanupResult { try cleanChunk(text, .init()) }

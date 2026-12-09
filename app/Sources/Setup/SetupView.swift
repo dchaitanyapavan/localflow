@@ -9,7 +9,7 @@ struct SetupView: View {
     @State private var trial = ""
     @FocusState private var trialFocused: Bool
 
-    private var isReady: Bool { app.models.state == .ready && app.microphone == .authorized }
+    private var isReady: Bool { [.ready, .unloaded].contains(app.models.state) && app.microphone == .authorized }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -34,6 +34,7 @@ struct SetupView: View {
             HStack {
                 Text("LocalFlow lives in the menu bar, at the top right of your screen.").font(.callout).foregroundStyle(.secondary)
                 Spacer()
+                LoginToggle(app: app)
                 Button("Done") {
                     app.settings.finishedSetup = true
                     app.windows.close(.setup)
@@ -49,7 +50,7 @@ struct SetupView: View {
     }
 
     @ViewBuilder private var modelStep: some View {
-        let size = Models.size.formatted(.byteCount(style: .file))
+        let size = app.models.size.formatted(.byteCount(style: .file))
         switch app.models.state {
         case .missing:
             Step(title: "Download the models", done: false, detail: "\(size), once. The speech model is NVIDIA Nemotron, under the [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/).") {
@@ -57,11 +58,11 @@ struct SetupView: View {
             }
         case .downloading(let bytes):
             Step(title: "Downloading the models", done: false, detail: "\(bytes.formatted(.byteCount(style: .file))) of \(size)") {
-                ProgressView(value: Double(bytes), total: Double(Models.size)).frame(width: 110)
+                ProgressView(value: Double(bytes), total: Double(app.models.size)).frame(width: 110)
                 Button("Pause") { app.models.pause() }
             }
         case .loading: Step(title: "Preparing the models", done: false, detail: "The first time can take a minute.") { ProgressView().controlSize(.small) }
-        case .ready: Step(title: "Models", done: true, detail: "Ready.") {}
+        case .ready, .unloaded: Step(title: "Models", done: true, detail: "Ready.") {}
         case .failed(let message):
             Step(title: "The models aren't ready", done: false, detail: message) { Button("Try Again") { app.models.download() } }
         }
@@ -121,6 +122,7 @@ private struct Step<Action: View>: View {
             Spacer(minLength: 12)
             action
         }
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -168,5 +170,19 @@ struct HoldKeyPicker: View {
             Text("Custom").tag(HoldKey?.none)
         }
         .labelsHidden()
+    }
+}
+
+/// Launch at login is kept by macOS, not in our settings, so the view asks it each time.
+struct LoginToggle: View {
+    let app: AppDelegate
+    @State private var isOn = false
+
+    var body: some View {
+        Toggle("Open at login", isOn: Binding(get: { isOn }, set: {
+            app.settings.launchesAtLogin = $0
+            isOn = app.settings.launchesAtLogin
+        }))
+        .onAppear { isOn = app.settings.launchesAtLogin }
     }
 }

@@ -14,7 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FOLDERS = {"nemotron-560ms": ROOT / "models/asr/nemotron-560ms", "cleanup-8bit": ROOT / "models/qwen3-0.6b-cleanup-8bit"}
+FOLDERS = {"nemotron-560ms": ROOT / "models/asr/nemotron-560ms", "cleanup-8bit": ROOT / "models/qwen3-0.6b-cleanup-8bit",
+           "whisper-turbo": ROOT / "models/asr/whisper-turbo", "whisper-turbo-tokenizer": ROOT / "models/asr/whisper-turbo-tokenizer"}
 FILES = {f"/{m['repo']}/resolve/{m['commit']}/{f['remote']}": FOLDERS[m["name"]] / f["path"]
          for m in json.loads((ROOT / "engine/Sources/LocalFlowCore/Resources/models.json").read_text()) for f in m["files"]}
 

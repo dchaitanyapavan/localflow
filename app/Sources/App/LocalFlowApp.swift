@@ -9,7 +9,11 @@ struct LocalFlowApp: App {
         MenuBarExtra {
             MenuContent(app: app)
         } label: {
-            Image(systemName: app.symbol).accessibilityLabel("LocalFlow")
+            // The app's own symbol when idle, standard ones for everything else.
+            Group {
+                if app.symbol == "waveform" { Image("MenuIcon") } else { Image(systemName: app.symbol) }
+            }
+            .accessibilityLabel("LocalFlow")
         }
     }
 }
@@ -20,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static let folder = URL.applicationSupportDirectory.appending(path: "LocalFlow", directoryHint: .isDirectory)
 
     let settings = AppSettings()
-    let models = Models(folder: folder.appending(path: "Models", directoryHint: .isDirectory))
+    let models: Models
     let history: HistoryLog
     let dictation: DictationController
     let windows = Windows()
@@ -29,9 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @ObservationIgnored private let shortcuts: Shortcuts
 
     override init() {
+        models = Models(folder: Self.folder.appending(path: "Models", directoryHint: .isDirectory), settings: settings)
         history = HistoryLog(folder: Self.folder, settings: settings)
         dictation = DictationController(pill: Pill(), models: models, settings: settings, history: history)
-        shortcuts = Shortcuts(dictation: dictation)
+        shortcuts = Shortcuts(dictation: dictation, history: history)
         super.init()
     }
 
@@ -49,7 +54,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { note in
             guard let front = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
-            if AXIsProcessTrusted() { Focus.wakeElectron(front) }
+            MainActor.assumeIsolated {
+                if self.settings.helpsElectron, AXIsProcessTrusted() { Focus.wakeElectron(front) }
+            }
         }
         Task {
             try? await Task.sleep(for: .seconds(2))
@@ -94,22 +101,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .missing, .downloading: return "arrow.down.circle"
         case .loading: return "hourglass"
         case .failed: return "exclamationmark.triangle"
-        case .ready: return microphone == .authorized ? "waveform" : "mic.slash"
+        case .ready, .unloaded: return microphone == .authorized ? "waveform" : "mic.slash"
         }
     }
 
     var comboName: String { shortcuts.comboName }
 
+    var needsSetup: Bool {
+        switch models.state {
+        case .missing, .failed: true
+        default: microphone != .authorized || control != .full
+        }
+    }
+
     var status: String {
         switch models.state {
         case .missing: return "Models not downloaded yet"
-        case .downloading(let bytes): return "Downloading models: \(Int(100 * bytes / Models.size))%"
+        case .downloading(let bytes): return "Downloading models: \(Int(100 * bytes / max(1, models.size)))%"
         case .loading: return "Getting ready…"
         case .failed: return "The models didn't load"
-        case .ready: break
+        case .ready, .unloaded: break
         }
         if microphone != .authorized { return "Microphone access is off" }
-        if control != .full { return "Ready to copy: \(shortcuts.comboName), then ⌘V" }
+        if control != .full || settings.alwaysCopy { return "Ready to copy: \(control == .full ? shortcuts.name(settings.holdKey) : shortcuts.comboName), then ⌘V" }
         return "Hold \(shortcuts.name(settings.holdKey)) and talk"
     }
 }
@@ -119,7 +133,7 @@ struct MenuContent: View {
 
     var body: some View {
         Text(app.status)
-        if app.microphone != .authorized || app.control != .full || app.models.state != .ready {
+        if app.needsSetup {
             Button("Finish Setup…") { app.windows.show(.setup, app: app) }
         }
         Divider()

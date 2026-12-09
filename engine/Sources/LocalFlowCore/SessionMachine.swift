@@ -36,6 +36,15 @@ public struct SessionMachine: Sendable {
 
     public enum Mode: Sendable, Equatable { case hold, tapped, handsFree }
 
+    /// What a short tap of the shortcut does.
+    public enum Style: String, Sendable, CaseIterable {
+        /// Hold to talk, or tap twice for hands-free. Hard to start by accident.
+        case holdOrDoubleTap
+        case holdOnly
+        /// One tap starts hands-free.
+        case tapToToggle
+    }
+
     public static let minimumHold = 0.3
     public static let doubleTapWindow = 0.4
     /// Clicks this early mean the key was held for a ⌘-click.
@@ -45,11 +54,15 @@ public struct SessionMachine: Sendable {
     private struct Recording: Equatable { var id: Int, mode: Mode, started: Double, tappedAt = 0.0, warned = false }
 
     public var maxLength: Double
+    public var style: Style
     private var recording: Recording?
     private var processing: Set<Int> = []
     private var lastID = 0
 
-    public init(maxLength: Double = 300) { self.maxLength = maxLength }
+    public init(maxLength: Double = 300, style: Style = .holdOrDoubleTap) {
+        self.maxLength = maxLength
+        self.style = style
+    }
 
     public var mode: Mode? { recording?.mode }
     public var isProcessing: Bool { !processing.isEmpty }
@@ -82,6 +95,13 @@ public struct SessionMachine: Sendable {
         case .release:
             guard let current = recording, current.mode == .hold else { return [] }
             if now - current.started >= Self.minimumHold { return finish() }
+            switch style {
+            case .holdOnly: return discard()
+            case .tapToToggle:
+                recording!.mode = .handsFree
+                return []
+            case .holdOrDoubleTap: break
+            }
             recording!.mode = .tapped
             recording!.tappedAt = now
             return []

@@ -23,7 +23,7 @@ struct Run: AsyncParsableCommand {
     struct Row: Encodable {
         var id: String, raw: String, output: String, fallbacks: [String]
         var audioS: Double, releaseToTextS: Double, extraRecordingS: Double, speechTailS: Double, cleanupTailS: Double
-        var busyS: Double, footprintMb: Double, neuralMb: Double
+        var busyS: Double, footprintMb: Double, neuralMb: Double, totalMb: Double
     }
 
     @OptionGroup var flags: PipelineFlags
@@ -71,7 +71,7 @@ struct Run: AsyncParsableCommand {
                 fallbacks: result.fallbacks.map(\.rawValue), audioS: Double(audio.count) / 16_000,
                 releaseToTextS: ms(done - released) / 1_000, extraRecordingS: ms(stopped - released) / 1_000,
                 speechTailS: ms(result.speechTail) / 1_000, cleanupTailS: ms(result.cleanupTail) / 1_000, busyS: ms(busy) / 1_000,
-                footprintMb: Double(memory.footprint) / 1e6, neuralMb: Double(memory.neural) / 1e6)) + Data("\n".utf8))
+                footprintMb: Double(memory.footprint) / 1e6, neuralMb: Double(memory.neural) / 1e6, totalMb: Double(memory.total) / 1e6)) + Data("\n".utf8))
         }
     }
 }

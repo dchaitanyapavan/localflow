@@ -27,7 +27,8 @@ def entry(name: str) -> dict:
         return {"remote": name, "path": name, "size": path.stat().st_size, "sha256": hashlib.file_digest(f, "sha256").hexdigest()}
 
 
-models = [json.loads((ROOT / "models/asr/nemotron-560ms/manifest.json").read_text()),
-          {"name": "cleanup-8bit", "repo": args.cleanup_repo, "commit": args.cleanup_commit, "files": [entry(f) for f in FILES]}]
+# Nemotron and the cleanup model are the default download; the two Whisper folders only if chosen in Settings.
+speech = [json.loads((ROOT / f"models/asr/{name}/manifest.json").read_text()) for name in ("nemotron-560ms", "whisper-turbo", "whisper-turbo-tokenizer")]
+models = [speech[0], {"name": "cleanup-8bit", "repo": args.cleanup_repo, "commit": args.cleanup_commit, "files": [entry(f) for f in FILES]}, *speech[1:]]
 (ROOT / "engine/Sources/LocalFlowCore/Resources/models.json").write_text(json.dumps(models, indent=1) + "\n")
 print(", ".join(f"{m['name']}: {len(m['files'])} files, {sum(f['size'] for f in m['files']) / 1e6:.0f} MB" for m in models))

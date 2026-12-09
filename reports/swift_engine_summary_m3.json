@@ -1,0 +1,92 @@
+{
+ "T4_engines": [
+  {
+   "engine": "Whisper turbo",
+   "human speech WER %": 2.73109243697479,
+   "voice set CER after cleanup": 13.684761231154285,
+   "leaked %": 17.046104735058222,
+   "wait s": 3.0220066665000003
+  },
+  {
+   "engine": "Nemotron 560 ms",
+   "human speech WER %": 2.8361344537815127,
+   "voice set CER after cleanup": 16.207831786868628,
+   "leaked %": 20.877273566227057,
+   "wait s": 0.039220166
+  },
+  {
+   "engine": "Nemotron 1120 ms",
+   "human speech WER %": null,
+   "voice set CER after cleanup": 16.208220863294,
+   "leaked %": 20.217435987784825,
+   "wait s": 0.0283899165
+  },
+  {
+   "engine": "Apple (macOS 26+)",
+   "human speech WER %": 2.73109243697479,
+   "voice set CER after cleanup": 21.312089408507624,
+   "leaked %": 21.16174200476526,
+   "wait s": 0.4893248965
+  }
+ ],
+ "nemotron_padding": [
+  {
+   "silence": "no padding",
+   "first word right": 144,
+   "last word right": 183
+  },
+  {
+   "silence": "0.3 s after",
+   "first word right": 144,
+   "last word right": 186
+  },
+  {
+   "silence": "0.3 s before and after",
+   "first word right": 188,
+   "last word right": 186
+  },
+  {
+   "silence": "0.56 s before, 0.6 s after",
+   "first word right": 186,
+   "last word right": 186
+  }
+ ],
+ "nemotron_wait_rule": [
+  {
+   "pipeline": "without the rule",
+   "cer": 16.207831786868628,
+   "leaked": 20.877273566227057
+  },
+  {
+   "pipeline": "with the rule, full app pipeline",
+   "cer": 15.208094471628367,
+   "leaked": 19.540064263901474
+  }
+ ],
+ "T5_T6_T7_realtime": [
+  {
+   "engine": "Nemotron 560 ms",
+   "n": 200,
+   "median s": 0.3865346045000003,
+   "p95 s": 0.6595747499999985,
+   "max s": 0.8980476670000017,
+   "cer": 15.208094471628367,
+   "leaked %": 19.540064263901474,
+   "left as dictated": 1,
+   "busy while speaking %": 10.607300813553948,
+   "memory GB": 1.598064128
+  },
+  {
+   "engine": "WhisperKit (20 clips)",
+   "n": 20,
+   "median s": 2.292555729,
+   "p95 s": 3.3409267499999995,
+   "max s": 3.3409267499999995,
+   "cer": 18.332511746805952,
+   "leaked %": 17.394179894179892,
+   "left as dictated": 0,
+   "busy while speaking %": 0.059627467106320345,
+   "memory GB": 1.9865781839999999
+  }
+ ]
+}

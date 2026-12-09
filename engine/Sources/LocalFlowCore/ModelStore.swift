@@ -10,6 +10,8 @@ public struct ModelSpec: Codable, Sendable, Equatable {
     public var size: Int64 { files.reduce(0) { $0 + $1.size } }
 
     /// The models the app uses, from models.json.
+    public static func named(_ name: String) -> ModelSpec { bundled.first { $0.name == name }! }
+
     public static let bundled: [ModelSpec] = {
         let url = Bundle.module.url(forResource: "models", withExtension: "json")!
         return try! JSONDecoder().decode([ModelSpec].self, from: Data(contentsOf: url))
@@ -46,6 +48,20 @@ public struct ModelStore: Sendable {
     public func folder(_ spec: ModelSpec) -> URL { root.appending(path: spec.name, directoryHint: .isDirectory) }
 
     public func isInstalled(_ spec: ModelSpec) -> Bool { missing(spec).isEmpty }
+
+    /// Bytes on disk, finished and partial files.
+    public func diskUsage(_ spec: ModelSpec) -> Int64 {
+        guard let files = FileManager.default.enumerator(at: folder(spec), includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) else { return 0 }
+        return files.reduce(0) { sum, file in
+            sum + Int64((try? (file as! URL).resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0)
+        }
+    }
+
+    /// Moves the folder to the Trash.
+    public func remove(_ spec: ModelSpec) throws {
+        guard FileManager.default.fileExists(atPath: folder(spec).path) else { return }
+        try FileManager.default.trashItem(at: folder(spec), resultingItemURL: nil)
+    }
 
     private func missing(_ spec: ModelSpec) -> [ModelSpec.File] {
         spec.files.filter { Self.size(of: folder(spec).appending(path: $0.path)) != $0.size }

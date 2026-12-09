@@ -27,6 +27,9 @@ final class DictationController {
         let started = ContinuousClock.now
         var silence = SilenceDetector()
         var hasAudio = false
+        /// Loudest sound since the waveform was last drawn.
+        var level: Float = 0
+        var drawn = ContinuousClock.now
         var released: ContinuousClock.Instant?
         var work: Task<Void, Never>?
         init(id: Int) { self.id = id }
@@ -44,7 +47,8 @@ final class DictationController {
     /// Called whenever Esc starts or stops being ours.
     @ObservationIgnored var onEscapeWanted: ((Bool) -> Void)?
 
-    private let pill: Pill, models: Models, settings: AppSettings, history: HistoryLog
+    let pill: Pill
+    private let models: Models, settings: AppSettings, history: HistoryLog
     @ObservationIgnored private var machine = SessionMachine()
     @ObservationIgnored private var recordings: [Int: Recording] = [:]
     /// The one that has the microphone.
@@ -66,6 +70,7 @@ final class DictationController {
 
     func handle(_ event: SessionMachine.Event) {
         machine.maxLength = settings.maxMinutes * 60
+        machine.style = settings.style
         let now = ContinuousClock.now
         for effect in machine.handle(event, at: Self.seconds(now)) { perform(effect, now) }
         isListening = machine.mode != nil
@@ -85,9 +90,9 @@ final class DictationController {
     private var block: SessionMachine.Block? {
         if !skipsChecks, IsSecureEventInputEnabled() { return .secureInput }
         switch models.state {
-        case .ready: break
+        // Audio waits while the models load.
+        case .ready, .loading, .unloaded: break
         case .missing, .downloading: return .modelsMissing
-        case .loading: return .modelsLoading
         case .failed: return .modelsFailed
         }
         return skipsChecks || Permissions.microphone == .authorized ? nil : .noMicrophoneAccess
@@ -100,6 +105,7 @@ final class DictationController {
             guard let recording = recordings[id] else { return }
             recording.released = now
             pill.show(.finishing)
+            Sounds.play(.stop, if: settings.sounds)
             // Normally the recording stops itself at the first quiet moment. This is for when no more audio arrives.
             Task {
                 try? await Task.sleep(for: .milliseconds(400))
@@ -135,6 +141,9 @@ final class DictationController {
         let recording = Recording(id: id)
         recordings[id] = recording
         current = recording
+        pill.show(live: LiveText())
+        models.touch()
+        Sounds.play(.start, if: settings.sounds)
         let events = source.start(deviceID: settings.microphoneID)
         let (audio, feed) = AsyncStream.makeStream(of: [Float].self)
         Task {
@@ -150,11 +159,13 @@ final class DictationController {
             await process(audio, recording)
             recordings[id] = nil
             handle(.done(id: id))
+            models.touch()
         }
         lastWork = recording.work
         Task {
+            guard !skipsChecks else { return }
             let focus = await Focus.read()
-            guard current === recording, !skipsChecks else { return }
+            guard current === recording else { return }
             if focus.isPassword { return handle(.secureFieldFound(id: id)) }
             pill.place(at: focus.caret)
         }
@@ -172,7 +183,13 @@ final class DictationController {
                 if recording.silence.isQuiet || .now - released > .seconds(SilenceDetector.maxTail) { source.stop() }
                 return
             }
-            pill.add(level: recording.silence.level)
+            // About 30 frames a second is smooth enough.
+            recording.level = max(recording.level, recording.silence.level)
+            if .now - recording.drawn > .milliseconds(33) {
+                pill.add(level: recording.level)
+                recording.level = 0
+                recording.drawn = .now
+            }
             // Not at once, so ordinary ⌘ shortcuts don't make the pill flash.
             if pill.content == nil, machine.mode != .tapped, .now - recording.started > .milliseconds(200) { pill.show(.listening) }
         case .switched(let name): notice("Now using \(name)", "mic")
@@ -183,9 +200,14 @@ final class DictationController {
     // MARK: Text
 
     private func process(_ audio: AsyncStream<[Float]>, _ recording: Recording) async {
-        guard !Task.isCancelled, let pipeline = models.pipeline else { return }
+        guard !Task.isCancelled, let pipeline = await models.loaded(), !Task.isCancelled else {
+            if !Task.isCancelled { notice("The models didn't load. See the menu bar", "exclamationmark.triangle") }
+            return
+        }
         do {
-            _ = try await pipeline.start()
+            let words = try await pipeline.start(cleanup: settings.cleanup)
+            let display = settings.liveText ? showLive(words, recording) : nil
+            defer { display?.cancel() }
             for await samples in audio { try await pipeline.feed(samples) }
             guard !Task.isCancelled else { return await pipeline.cancel() }
             let dictation = try await pipeline.finish()
@@ -199,20 +221,35 @@ final class DictationController {
         }
     }
 
+    /// Draws recognised words at most ten times a second, and only while this recording owns the pill.
+    private func showLive(_ words: AsyncStream<ASREvent>, _ recording: Recording) -> Task<Void, Never> {
+        Task {
+            var drawn = ContinuousClock.now - .seconds(1)
+            for await event in words {
+                try? await Task.sleep(until: drawn + .milliseconds(100), clock: .continuous)
+                guard !Task.isCancelled else { return }
+                guard current === recording || (current == nil && recordings[recording.id] != nil) else { continue }
+                pill.show(live: LiveText(event))
+                drawn = .now
+            }
+        }
+    }
+
     private func deliver(_ dictation: Dictation, _ recording: Recording) async {
         guard !dictation.text.isEmpty else { return notice("Didn't hear anything", "waveform.slash") }
         // The clipboard may still be on loan to the last paste.
         await lastPaste?.value
-        var focus = await Focus.read()
-        if skipsChecks { focus = Focus() }
+        let focus = skipsChecks ? Focus() : await Focus.read()
         guard !Task.isCancelled else { return }
         // A password spoken by mistake must not reach the clipboard or the history.
         if focus.isPassword || (!skipsChecks && IsSecureEventInputEnabled()) { return notice("Can't paste here: password entry is on", "lock.fill") }
         if !skipsChecks { history.add(HistoryItem(text: dictation.text, raw: dictation.raw)) }
+        settings.dictations += 1
+        settings.fallbacks += dictation.fallbacks.isEmpty ? 0 : 1
         if !dictation.fallbacks.isEmpty { log.info("left as dictated: \(dictation.fallbacks.map(\.rawValue).joined(separator: ","), privacy: .public)") }
 
         let text = PasteText.prepare(dictation.text, before: focus.before, terminal: focus.isTerminal)
-        guard let sendPaste, focus.isText != false else {
+        guard let sendPaste, !settings.alwaysCopy, focus.isText != false else {
             ClipboardSwap.copy(dictation.text, to: pasteboard)
             return notice("Copied. Press ⌘V to paste", "doc.on.clipboard")
         }
@@ -222,7 +259,7 @@ final class DictationController {
         handle(.done(id: recording.id))
         let sent = ContinuousClock.now
         sendPaste()
-        if current == nil { pill.hide() }
+        if current == nil { settings.liveText ? pill.show(.cleaned(dictation.text)) : pill.hide() }
         lastPaste = Task {
             let outcome = await swap.settle()
             onTiming?(Timing(released: recording.released ?? sent, pasteSent: sent, firstRead: swap.firstRead, dictation: dictation))
@@ -240,7 +277,7 @@ final class DictationController {
     func paste(_ text: String) async {
         await lastPaste?.value
         let focus = await Focus.read()
-        guard let sendPaste, focus.isText != false, !focus.isPassword, !IsSecureEventInputEnabled() else {
+        guard let sendPaste, !settings.alwaysCopy, focus.isText != false, !focus.isPassword, !IsSecureEventInputEnabled() else {
             return ClipboardSwap.copy(text, to: pasteboard)
         }
         let swap = ClipboardSwap(PasteText.prepare(text, before: focus.before, terminal: focus.isTerminal), on: pasteboard)

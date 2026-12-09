@@ -7,7 +7,7 @@ final class Shortcuts {
     private let tap: HotkeyTap
     private var usesCombo = false
 
-    init(dictation: DictationController) {
+    init(dictation: DictationController, history: HistoryLog) {
         self.dictation = dictation
         // A stream keeps the events in order.
         let (inputs, report) = AsyncStream.makeStream(of: HotkeyTap.Input.self)
@@ -26,6 +26,10 @@ final class Shortcuts {
         KeyboardShortcuts.onKeyDown(for: .dictate) { dictation.press() }
         KeyboardShortcuts.onKeyUp(for: .dictate) { dictation.handle(.release) }
         KeyboardShortcuts.onKeyDown(for: .cancel) { dictation.handle(.escape) }
+        KeyboardShortcuts.onKeyUp(for: .pasteLast) {
+            guard let last = history.last else { return }
+            Task { await dictation.paste(last.text) }
+        }
         KeyboardShortcuts.disable(.dictate, .cancel)
         dictation.onEscapeWanted = { [weak self] wanted in self?.setEscape(wanted) }
     }

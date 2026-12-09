@@ -29,7 +29,8 @@ targets:
   LocalFlow:
     type: application
     platform: macOS
-    sources: [Sources]
+    # Resources: the icon, drawn by tools/draw_icons.swift.
+    sources: [Sources, Resources]
     dependencies:
       - { package: Engine, product: LocalFlowCore }
       - { package: Engine, product: LocalFlowCleanup }
@@ -50,7 +51,7 @@ targets:
       path: build/LocalFlow.entitlements
       properties: { com.apple.security.device.audio-input: true }
     settings:
-      base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow }
+      base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon }
       configs:
         Debug: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow.dev }
         Bench: { PRODUCT_BUNDLE_IDENTIFIER: io.github.dchaitanyapavan.localflow.bench, SWIFT_ACTIVE_COMPILATION_CONDITIONS: BENCH }

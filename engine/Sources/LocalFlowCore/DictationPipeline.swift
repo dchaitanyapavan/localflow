@@ -40,14 +40,17 @@ public actor DictationPipeline {
     /// Words already handed to the cleaner.
     private var sent = 0
     private var samplesSinceCheck = 0
+    /// Off: paste what was heard, without the cleanup model.
+    private var cleans = true
 
     public init(recognizer: any SpeechRecognizer, cleaner: any TextCleaner) {
         self.recognizer = recognizer
         self.cleaner = cleaner
     }
 
-    public func start() async throws -> AsyncStream<ASREvent> {
+    public func start(cleanup: Bool = true) async throws -> AsyncStream<ASREvent> {
         dropPieces()
+        cleans = cleanup
         return try await recognizer.start()
     }
 
@@ -103,7 +106,13 @@ public actor DictationPipeline {
     }
 
     private func send(_ text: String) {
-        pieces.append(Task { [cleaner] in
+        pieces.append(Task { [cleaner, cleans] in
+            guard cleans else {
+                var result = CleanupResult()
+                result.text = text
+                result.modelText = text
+                return result
+            }
             do {
                 return try await cleaner.cleanPiece(text)
             } catch is CancellationError {

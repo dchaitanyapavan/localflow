@@ -104,6 +104,24 @@ struct SessionMachineTests {
         #expect(machine.handle(.release, at: 401) == [])
     }
 
+    @Test func holdOnlyIgnoresTaps() {
+        var machine = SessionMachine(style: .holdOnly)
+        _ = machine.handle(.press(blocked: nil), at: 0)
+        #expect(machine.handle(.release, at: 0.1) == [.discard(id: 1)])
+        #expect(machine.handle(.press(blocked: nil), at: 0.2) == [.record(id: 2)])
+    }
+
+    @Test func oneTapTogglesHandsFree() {
+        var machine = SessionMachine(style: .tapToToggle)
+        _ = machine.handle(.press(blocked: nil), at: 0)
+        #expect(machine.handle(.release, at: 0.1) == [])
+        #expect(machine.mode == .handsFree && machine.nextDeadline == 270)
+        #expect(machine.handle(.press(blocked: nil), at: 9) == [.finish(id: 1)])
+        // Holding still works.
+        _ = machine.handle(.press(blocked: nil), at: 10)
+        #expect(machine.handle(.release, at: 11) == [.finish(id: 2)])
+    }
+
     @Test mutating func lostMicrophoneKeepsWhatWasSaid() {
         _ = machine.handle(.press(blocked: nil), at: 0)
         #expect(machine.handle(.microphoneFailed(id: 1), at: 3) == [.finish(id: 1)])

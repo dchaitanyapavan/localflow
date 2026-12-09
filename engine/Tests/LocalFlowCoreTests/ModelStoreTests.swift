@@ -45,7 +45,7 @@ struct ModelStoreTests {
     }
 
     @Test func appModelsAreListed() {
-        #expect(ModelSpec.bundled.map(\.name) == ["nemotron-560ms", "cleanup-8bit"])
+        #expect(ModelSpec.bundled.map(\.name) == ["nemotron-560ms", "cleanup-8bit", "whisper-turbo", "whisper-turbo-tokenizer"])
         #expect(ModelSpec.bundled.allSatisfy { $0.files.allSatisfy { $0.sha256.count == 64 && $0.size > 0 && !$0.path.contains("..") } })
     }
 }

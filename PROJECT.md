@@ -1,6 +1,6 @@
 # LocalFlow — open-source, fully local voice dictation
 
-> Working name. Owner: Chaitanya Pavan Doddareddy. Started 6 Dec 2026.
+> Final name (owner, 9 Dec 2026). Owner: Chaitanya Pavan Doddareddy. Started 6 Dec 2026.
 > **Any agent working here: read this whole file first, then update the Status table and the Log at the bottom when you finish a step.**
 > **App build (from 8 Dec 2026): read `BUILD_BRIEF.md`. It supersedes phases 4–5 below wherever they differ.**
 
@@ -115,8 +115,8 @@ app/              native macOS menu-bar app (Swift)
 | 3. Whisper benchmark + evaluation | done: nb 02, 04, 07, 09, human A/B (Opus 19, ours 9, same 2) |
 | Shipping model | **qwen3-0.6b-cleanup-8bit** (LoRA → 8-bit, 0.63 GB) |
 | App design | done 8 Dec 2026: decisions in BUILD_BRIEF.md §5 |
-| 4. Swift engine + CLI | **M1, M2 done; M3 built** (Nemotron is the speech engine; `listen` checked by the owner). Left: finish the real-time run (81 of 200 clips), notebook 10 part 2 |
-| 5. Mac app + installer | **M4 built, owner testing T9–T11** (`docs/manual-tests.md`) on macOS 27.2.1; then T5, T7, T8 on the app, M5, M6 |
+| 4. Swift engine + CLI | **done** (M1–M3). Nemotron 560 ms is the speech engine. Notebook 10 parts 1–3 |
+| 5. Mac app + installer | **M4, M5 done** (T5, T7, T8 pass on the real app, live text on and off). **Next: M6** release build, install/uninstall scripts, T12a |
 | 6. README, HF model cards, publish | todo |
 
 ## Decisions log
@@ -135,6 +135,7 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: Scope: **one complete build** for daily use + portfolio/CV, not a versioned product (no roadmap, no update channel, no Homebrew). Live text in the pill is part of the build (switchable). Xcode 27.2 + Metal Toolchain installed.
 - 2026-12-08: Build plan approved. Nemotron streaming is built first (Whisper always encodes 30 s, about 1 s per pass, which breaks the 0.6 s target); WhisperKit is the comparison. Faster cleanup decoding (prompt-prefix cache + prompt lookup), judged on quality rather than identical output. Hold Right ⌘, double-tap for hands-free. macOS 15 minimum. Nothing pushed or published before the owner says so.
 - 2026-12-08: Cleanup engine settings (nb 10): fast decoder (prefix cache + 7-token prompt lookup); no always-on repetition penalty, one retry at 1.1 after a loop; long dictations split at 100 words, not 150; extra guardrail: over 40% of output words never said → paste the dictated text.
+- 2026-12-09: Name stays **LocalFlow** (owner). Hugging Face account: `dchaitanyapavan`. Publishing goes **private first**: the GitHub repo and the Hugging Face model are created private, the owner reviews the README, GIF and model page as they really render, and only then are they made public. The one-line install and T12b run after the switch to public (a private release can't be downloaded without signing in).
 
 ## Log
 - 2026-12-06: Project created.
@@ -158,3 +159,6 @@ app/              native macOS menu-bar app (Swift)
 - 2026-12-08: Human blind A/B done by the owner (nb 07 Step 8, 30 examples where the outputs differ): Claude Opus better 19, ours better 9, same 2 (sign test p = 0.09). Losses are mostly presentation: typeset maths, lists, capitalised names. `localflow listen` works with the owner's voice and microphone.
 - 2026-12-08: M3 results so far. Nemotron 560 ms is the default speech engine (only one expected to meet T5). T6: CER 15.2 passes (limit 15.5); leaked corrections 19.5% **miss** the 18% limit (Whisper 17.05%, but 2.5–3.3 s wait). T5 in the CLI, first 81 of 200 clips at speaking speed: median 0.39 s, p95 0.65 s. The run was paused at 81 to build the app; the rest goes into a new file.
 - 2026-12-08: **M4 app built.** Hold-to-talk and double-tap, Esc, pill, caret finder, paste with clipboard restore, password-field block, setup window, resumable model download, history, basic settings. 53 unit tests pass. Five clips through the app's own dictation loop (audio from files, paste into its own text view): 0.24–0.41 s from release to text; ready 0.7 s after launch. Not yet checked: real microphone, ⌘V into other apps, real permissions (T9–T11, owner), model download in the real app. macOS 27.3 isn't available yet, so testing is on 27.2.1. Build files moved to `build/work.noindex`, so Spotlight finds only `build/LocalFlow.app`.
+- 2026-12-09: **M4 done.** The owner ran T9–T11 (every app, clipboard, edge cases) on macOS 27.2.1: all pass. macOS 27.3 isn't out yet, so the permission retest waits for it. T5, T7 and T8 on the real app move into M5, where they are measured with live text on and off.
+- 2026-12-09: **M3 done.** Real-time run finished (all 200 clips, CLI): median 0.39 s, p95 0.66 s, max 0.90 s; CER 15.2, leaked corrections 19.5% (misses 18%, accepted: Whisper is 17.4% but waits 2.3 s median); 1.60 GB. WhisperKit on 20 clips: median 2.29 s, p95 3.34 s. Notebook 10 part 2 → `reports/swift_engine_summary_m3.json`.
+- 2026-12-09: **M5 done.** Live text in the pill (grey while it may change, then settled, then the cleaned text for 0.6 s), icon B (owner's choice) in the Dock and menu bar, full settings, start/stop sounds, launch at login, paste-last shortcut, idle unload, Reduce Motion, VoiceOver labels; 58 unit tests pass. App test, 200 clips × live text on/off (`eval/results/swift/app_realtime__both.jsonl`): **T5** on: median 0.40 s, p95 0.74 s; off: 0.41 s, 0.72 s; live text costs 0.1 ms (median of 199 pairs). Slowest (1.0–1.35 s) are 44–77-word dictations where cleanup takes ~1 s. **T7** 1.57 GB including the Neural Engine. **T8** ready after 0.62 s median, 1.22 s worst (10 launches). One run of 400 timed out (no paste) and is missing. Found and fixed: the memory reading counted the Neural Engine twice inside the app (macOS includes it in the app's footprint, not in the CLI's); `ProcessMemory.total` now counts it once. Notebook 10 part 3 → `reports/swift_app_summary_m5.json`.
