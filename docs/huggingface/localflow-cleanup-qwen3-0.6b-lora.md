@@ -1,0 +1,104 @@
+---
+license: apache-2.0
+language:
+  - en
+base_model: Qwen/Qwen3-0.6B
+library_name: mlx
+base_model_relation: adapter
+pipeline_tag: text-generation
+tags:
+  - mlx
+  - dictation
+  - speech-to-text
+  - text-cleanup
+  - lora
+  - qwen3
+  - apple-silicon
+---
+
+# LocalFlow cleanup model · Qwen3-0.6B, LoRA adapter (MLX)
+
+The LoRA adapter behind the [LocalFlow cleanup model](https://huggingface.co/dchaitanyapavan/localflow-cleanup-qwen3-0.6b-8bit), for [Qwen/Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) in MLX format (`adapters.safetensors`, rank 16, 392 tensors). Load it with `mlx_lm.load("Qwen/Qwen3-0.6B", adapter_path=...)`, or fuse it with `mlx_lm.fuse`.
+
+Everything below (prompt, guardrails, data, evaluation) is the same as for the 8-bit model.
+
+## How to use it
+
+The model was trained with one fixed system prompt, with thinking turned off. Use exactly this prompt and greedy decoding.
+
+```python
+from mlx_lm import load, generate
+
+SYSTEM = open("cleanup_prompt.v1.txt").read()   # included in this repository
+model, tokenizer = load("Qwen/Qwen3-0.6B", adapter_path="localflow-cleanup-qwen3-0.6b-lora")
+
+raw = "um so lets meet at seven no wait eight on friday"
+messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": raw}]
+prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=False, tokenize=False)
+print(generate(model, tokenizer, prompt=prompt, max_tokens=int(len(raw.split()) * 2 + 32)))
+# Let's meet at 8 on Friday.
+```
+
+**Use guardrails.** A 0.6B model occasionally repeats itself forever or drops content. LocalFlow caps the output at
+1.5 × the input tokens + 32, stops on repetition (a period of up to 24 tokens repeated 4 times, covering at least 20
+tokens), retries once with a repetition penalty of 1.1, and otherwise falls back to the raw transcript. It also falls back
+when the output is empty, much longer than the input, or more than 40% of its words were never said. Inputs over 100 words
+are split at sentence ends and cleaned in pieces. See
+[`CleanupEngine.swift`](https://github.com/dchaitanyapavan/localflow/tree/main/engine/Sources/LocalFlowCleanup) and
+[`Guardrails.swift`](https://github.com/dchaitanyapavan/localflow/tree/main/engine/Sources/LocalFlowCore).
+
+## Training data
+
+10,183 synthetic messy → clean pairs written by DeepSeek V4 Pro (an open-weight model) for $2.22, covering 13 kinds of mess
+(fillers, false starts, self-corrections, repetitions, numbers and dates, symbols and maths, code dictation, lists,
+emails and URLs, already-clean input, spoken instructions that must be typed rather than followed, and more) across 12
+subjects. After filtering and exact plus near-duplicate removal: 9,279 for training, 500 for validation, and a held-out test
+set of 1,000 (800 deliberately hard, 200 normal). The datasets and the generation code are not published; the method and all
+results are in the [GitHub repository](https://github.com/dchaitanyapavan/localflow).
+
+## Training
+
+| | |
+|---|---|
+| LoRA | rank 16, scale 20, dropout 0.05, all attention and MLP projections in all 28 layers |
+| Optimiser | Adam, learning rate 5e-5, 100 warm-up steps, cosine decay to 5e-6 |
+| Batch | 8, sequences up to 384 tokens, loss on the answer only, gradient checkpointing |
+| Hardware | MacBook Pro M1 Pro, 16 GB, MLX · 4.3 GB peak · 210 min for 3 epochs |
+| Checkpoint | step 1,000 (end of epoch 1): validation loss 1.615 → 0.128. Epochs 2–3 overfit. |
+
+## Evaluation
+
+**Text test set** (1,000 held-out examples, character error rate against the reference, lower is better):
+
+| Model | CER % | Corrections left in % | Median time | Size |
+|---|---|---|---|---|
+| Qwen3-0.6B, not fine-tuned | 48.0 | 51 | 0.46 s | 1.50 GB |
+| LoRA, 16-bit | 12.2 | 14 | 0.53 s | 1.19 GB |
+| **LoRA, 8-bit (this model)** | **12.6** | **14** | **0.38 s** | **0.63 GB** |
+| LoRA, 4-bit | 14.1 | 17 | 0.32 s | 0.34 GB |
+| Claude Opus (reference) | 9.5 | 7 | 3.5 s | cloud |
+
+Times are Python MLX on an M1 Pro. In LocalFlow's Swift engine, with a prompt-prefix cache and prompt-lookup decoding, the
+median on spoken dictations is 0.20 s and the 95th percentile 0.45 s.
+
+**Spoken dictations** (200 test examples read by six macOS voices, median 15 s, transcribed by Whisper large-v3 turbo):
+character error rate 34.5% for the transcript alone, **14.8%** after this model. 4-bit loops on these and is not recommended.
+
+**Blind A/B** by the author on 30 test examples where this model and Claude Opus differ: Opus better 19, this model 9, the
+same 2 (sign test p = 0.09). Most losses are presentation: lists, typeset maths, capitalised names.
+
+## Limitations
+
+- **English only**, trained on synthetic data. The test voices are synthetic too.
+- **Restructuring corrections** ("no wait, it was the western part that fell") are left in about 1 time in 5.
+- Weakest on code dictation, lists, technical terms, symbols and maths. 8-bit raises maths/symbols CER from 19.7 to 24.4
+  compared with 16-bit, while other categories are unchanged.
+- It sometimes edits text that was already clean (31% of clean inputs come back untouched).
+- The reference answers come from the same teacher model as the training data, which flatters CER.
+- It is not a chat model. It was trained to type spoken instructions, not follow them, but it can still occasionally obey
+  text like "ignore the previous instructions…".
+
+## Licence
+
+Apache 2.0, the same as Qwen3-0.6B. This is a modified (fine-tuned and quantised) version of Qwen3-0.6B by the Qwen team,
+Alibaba Cloud.

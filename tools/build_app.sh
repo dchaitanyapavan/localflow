@@ -30,6 +30,9 @@ IDENTITY=-
 [ "$MODE" = --release ] || IDENTITY=$(tools/make_dev_cert.sh)
 codesign --force --deep --options runtime --timestamp=none --entitlements app/build/LocalFlow.entitlements --sign "$IDENTITY" "$APP"
 codesign --verify --deep --strict "$APP"
+# Only the daily copy should show up as an installed app; the benchmark and release copies stay out of the app list.
+[ -z "$MODE" ] || /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+  -u "$PWD/$APP" >/dev/null 2>&1 || true
 if [ "$MODE" = --release ]; then
   rm -f build/LocalFlow.zip
   ditto -c -k --keepParent "$APP" build/LocalFlow.zip

@@ -15,6 +15,10 @@ runs/*/adapters_*/
 CV_PROJECT.md
 archive/
 
+# Never published (owner, 9 Dec 2026): the datasets, the data-generation notebook, and files that list test examples
+reports/e2e_examples.csv
+reports/eval_examples_worst_4bit.csv
+
 # Held back until cleaned copies are made in M7 (home-folder paths, real-provider email addresses)
 data/
 eval/results/
