@@ -1,4 +1,5 @@
 import LocalFlowCore
+import ServiceManagement
 import SwiftUI
 
 @main
@@ -41,6 +42,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // uninstall.sh runs this: only the app itself can take its login item away cleanly.
+        if CommandLine.arguments.contains("--remove-login-item") {
+            try? SMAppService.mainApp.unregister()
+            return NSApp.terminate(nil)
+        }
         models.start()
         #if BENCH
         if Bench.runIfAsked(self) { return }

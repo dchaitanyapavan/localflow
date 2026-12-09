@@ -45,3 +45,29 @@ Copy the item, dictate into TextEdit, wait one second, paste with ⌘V. You shou
 | Click on the desktop, then dictate | "Copied. Press ⌘V to paste" | |
 | Put the Mac to sleep, wake it, dictate | Works | |
 | Turn LocalFlow off under Privacy & Security, then on again | Copy mode, then normal again without a restart | |
+
+## T12a · Install on a fresh Mac user (before publishing)
+Checks that the one-line install works with nothing else installed, that running it again replaces the app, and that
+uninstall leaves nothing behind. Everything stays on this Mac: the release and the models are served from your own account.
+
+1. **Set up** (your account): `make serve-release` builds the release and starts two small servers. Leave it running.
+   It prints the install and uninstall lines.
+2. **Create a test user:** System Settings → Users & Groups → Add User, a Standard account (e.g. "LocalFlow Test").
+   Switch to it with Fast User Switching (Control Centre → your name), so the servers keep running.
+3. **Install:** in the test user's Terminal, paste the install line. Expect: download, "LocalFlow is installed in
+   /Applications" (or ~/Applications for a standard user), and the setup window opens.
+4. **Setup:** download the models (they come from your account at full speed), grant the microphone and control
+   permissions (a standard user needs an admin name and password for the control one), dictate into the test box,
+   turn on "Launch at login".
+   - [ ] models download and check out · [ ] permissions are asked for and detected · [ ] dictation works
+5. **Run the install line again.** Expect: the app quits and comes back, the models are *not* downloaded again,
+   settings and history are kept, and permissions still work (same build).
+   - [ ] replaced, kept everything
+6. **Log out and back in** to the test user. - [ ] LocalFlow starts by itself
+7. **Uninstall:** paste the uninstall line, answer `y`. Then check:
+   - [ ] no LocalFlow in /Applications, ~/Applications or Login Items (System Settings → General → Login Items)
+   - [ ] LocalFlow gone from Privacy & Security → Microphone and Accessibility
+   - [ ] `ls ~/Library/Application\ Support | grep -i localflow` prints nothing; the files are in the Trash
+8. **Clean up:** back in your own account, Ctrl-C the servers and delete the test user.
+
+T12b (the same with the real GitHub and Hugging Face links) runs after the repo and model are public.

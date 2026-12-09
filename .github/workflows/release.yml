@@ -1,0 +1,19 @@
+name: release
+# Builds the app and puts it on the project's single GitHub Release. Running it again replaces the files there.
+# Run by hand from the Actions tab; nothing runs on push.
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: macos-26
+    env: { GH_TOKEN: "${{ github.token }}", TAG: localflow }
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+      - run: make test
+      - run: tools/build_app.sh --release
+      - name: Upload to the release
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title LocalFlow --target "$GITHUB_SHA" \
+            --notes "Install: curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.sh | sh"
+          gh release upload "$TAG" build/LocalFlow.zip build/LocalFlow.zip.sha256 --clobber
