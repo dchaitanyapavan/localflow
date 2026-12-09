@@ -1,6 +1,6 @@
 // Draws the app and menu-bar icon options as PNG files, and the chosen one into the app.
 //
-//     swift tools/draw_icons.swift docs/icon-options
+//     swift tools/draw_icons.swift build/icon-options
 //     swift tools/draw_icons.swift --final b-wave-to-text app/Resources/Assets.xcassets   (the owner chose B, 9 Dec 2026)
 //
 // Each option: <name>.png (1024 px, full bleed: macOS rounds the corners itself), <name>-menu.png (the menu-bar
@@ -159,7 +159,7 @@ if arguments.first == "--final", arguments.count == 3, let chosen = options.firs
     print("wrote \(chosen.name) into \(catalog.path)")
     exit(0)
 }
-let out = URL(filePath: arguments.first ?? "docs/icon-options")
+let out = URL(filePath: arguments.first ?? "build/icon-options")
 try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 for o in options {
     save(appIcon(o, 1024, rounded: false), out.appending(path: "\(o.name).png"))

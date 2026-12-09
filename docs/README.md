@@ -25,5 +25,6 @@ what went wrong along the way. Each one links to the notebooks and source files 
 | Page | Answers |
 |---|---|
 | [Lessons](lessons.md) | What surprised me, what broke, and what I'd do differently |
+| [Build plan](build-plan.md) | The original plan, every decision, and the day-by-day log of the build |
 
 The training data itself is not published; [Data](data.md) describes how it was made.
